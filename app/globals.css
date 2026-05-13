@@ -1,15 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fcf9f8;
+  --foreground: #1c1b1b;
+  --blush-pink: #FFF0F5;
+  --petal-pink: #E6007E;
+  --primary: #b90064;
+  --primary-container: #e6007e;
+  --secondary: #665c60;
+  --surface: #fcf9f8;
+  --surface-variant: #e5e2e1;
+  --outline: #8e6f77;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-dm-sans: var(--font-dm-sans);
+  --font-eb-garamond: var(--font-eb-garamond);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +30,35 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-eb-garamond {
+  font-family: var(--font-eb-garamond), serif;
+}
+
+.ambient-shadow {
+  box-shadow: 0 20px 40px -10px rgba(230, 0, 126, 0.08);
+}
+
+.ambient-card {
+  background-color: #ffffff;
+  box-shadow: 0 20px 40px -10px rgba(185, 0, 100, 0.08);
+}
+
+.bloom-gradient {
+  background: linear-gradient(135deg, #FFF0F5 0%, #FFFFFF 100%);
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.floating-card {
+  animation: float 3s ease-in-out infinite;
 }
