@@ -13,9 +13,9 @@ const MOCK_ORDERS_KEY = "florenza-admin-mock-orders-v1";
 const MOCK_CUSTOMERS_KEY = "florenza-admin-mock-customers-v1";
 
 const DEFAULT_ORDERS: MockOrder[] = [
-  { id: "FS-1024", customer: "Priya Mehta", email: "priya@example.com", phone: "+91 98765 43210", address: "Apt 402, Sunrise Towers, Mumbai, MH 400001", items: "Rose Bliss × 1", total: 4149, status: "Shipped", date: "2026-05-02", time: "14:30", type: "Enquiry" },
-  { id: "FS-1025", customer: "Anjali Sharma", email: "anjali@example.com", phone: "+91 91234 56789", address: "Flat 12B, Green Park, New Delhi, DL 110016", items: "Pastel Dream × 2", total: 9958, status: "Processing", date: "2026-05-03", time: "10:15", type: "Manual" },
-  { id: "FS-1026", customer: "Kavya Nair", email: "kavya@example.com", phone: "+91 88888 77777", address: "77 Orchid St, Indiranagar, Bengaluru, KA 560038", items: "Seasonal mix", total: 2899, status: "Paid", date: "2026-05-04", time: "18:45", type: "Enquiry" },
+  { id: "FS-1024", customer: "Priya Mehta", email: "priya@example.com", phone: "+91 98765 43210", address: "Apt 402, Sunrise Towers, Mumbai, MH 400001", items: "Rose Bliss × 1", lineItems: [], total: 4149, status: "Shipped", date: "2026-05-02", time: "14:30", type: "Enquiry" },
+  { id: "FS-1025", customer: "Anjali Sharma", email: "anjali@example.com", phone: "+91 91234 56789", address: "Flat 12B, Green Park, New Delhi, DL 110016", items: "Pastel Dream × 2", lineItems: [], total: 9958, status: "Processing", date: "2026-05-03", time: "10:15", type: "Manual" },
+  { id: "FS-1026", customer: "Kavya Nair", email: "kavya@example.com", phone: "+91 88888 77777", address: "77 Orchid St, Indiranagar, Bengaluru, KA 560038", items: "Seasonal mix", lineItems: [], total: 2899, status: "Paid", date: "2026-05-04", time: "18:45", type: "Enquiry" },
 ];
 
 const DEFAULT_CUSTOMERS: MockCustomer[] = [
@@ -34,12 +34,14 @@ const MOCK_ANALYTICS = {
 function Field({
   label,
   children,
+  className,
 }: {
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <label className="block space-y-1.5">
+    <label className={className ? `block space-y-1.5 ${className}` : "block space-y-1.5"}>
       <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</span>
       {children}
     </label>

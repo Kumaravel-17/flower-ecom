@@ -1,22 +1,9 @@
 import type { Metadata } from "next";
-import { DM_Sans, EB_Garamond } from "next/font/google";
 import "./globals.css";
 import Navbar from "./sections/Navbar";
 import Footer from "./sections/Footer";
 import { SiteConfigProvider } from "./site/SiteConfigProvider";
 import SiteThemeBridge from "./site/SiteThemeBridge";
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const ebGaramond = EB_Garamond({
-  variable: "--font-eb-garamond",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Petal Story | Artisan Flower Delivery",
@@ -29,11 +16,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${dmSans.variable} ${ebGaramond.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-['DM_Sans']">
+    <html lang="en" className="h-full antialiased">
+      <body className="min-h-full flex flex-col font-sans">
         <SiteConfigProvider>
           <SiteThemeBridge />
           <Navbar />
