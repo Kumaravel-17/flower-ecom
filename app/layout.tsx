@@ -6,8 +6,24 @@ import { SiteConfigProvider } from "./site/SiteConfigProvider";
 import SiteThemeBridge from "./site/SiteThemeBridge";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("http://localhost:3000"),
   title: "Petal Story | Artisan Flower Delivery",
   description: "Hand-picked, artisan-arranged fresh flowers delivered to your door. Express love, gratitude, and joy — one bouquet at a time.",
+  icons: {
+    icon: "/favicon.ico",
+  },
+  openGraph: {
+    type: "website",
+    title: "Petal Story | Artisan Flower Delivery",
+    description: "Hand-picked, artisan-arranged fresh flowers delivered to your door. Express love, gratitude, and joy — one bouquet at a time.",
+    images: ["/og-image.svg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Petal Story | Artisan Flower Delivery",
+    description: "Hand-picked, artisan-arranged fresh flowers delivered to your door.",
+    images: ["/og-image.svg"],
+  },
 };
 
 export default function RootLayout({

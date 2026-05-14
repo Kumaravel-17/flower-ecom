@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">Petal Story - Artisan Flower Delivery</title>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#ffe8f4" />
+      <stop offset="100%" stop-color="#ffd1dc" />
+    </linearGradient>
+    <radialGradient id="flowerGlow" cx="50%" cy="40%" r="75%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#f9a8d4" stop-opacity="0.2" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <circle cx="860" cy="210" r="170" fill="url(#flowerGlow)" />
+  <circle cx="860" cy="210" r="100" fill="#f472b6" />
+  <circle cx="820" cy="190" r="45" fill="#fff" opacity="0.9" />
+  <circle cx="900" cy="230" r="40" fill="#fff" opacity="0.85" />
+  <path d="M790 220 C760 170 730 170 720 210 S740 280 780 280" fill="#f9a8d4" />
+  <path d="M930 220 C960 170 990 170 1000 210 S980 280 940 280" fill="#fb7185" />
+  <path d="M860 130 C830 120 820 90 850 90 C880 90 860 120 860 130" fill="#f9a8d4" />
+  <path d="M860 290 C830 300 820 330 850 330 C880 330 860 300 860 290" fill="#fb7185" />
+  <path d="M800 170 C780 170 760 190 780 210 C800 230 820 210 800 170" fill="#fff7f7" />
+  <path d="M920 170 C940 170 960 190 940 210 C920 230 900 210 920 170" fill="#fff7f7" />
+  <rect x="160" y="220" width="760" height="250" rx="40" fill="rgba(255,255,255,0.85)" />
+  <text x="220" y="330" fill="#be185d" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700">Petal Story</text>
+  <text x="220" y="410" fill="#9f1239" font-family="Inter, system-ui, sans-serif" font-size="40" font-weight="500">Artisan flower delivery for every moment</text>
+  <text x="220" y="470" fill="#6b0f29" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="400">Fresh bouquets, easy ordering, same-day delivery</text>
+</svg>
