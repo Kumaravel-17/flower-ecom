@@ -90,6 +90,9 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, [mobileOpen]);
 
+  // The admin area has its own navigation.
+  if (activePath.startsWith("/admin")) return null;
+
   return (
     <header id="florenza-nav" className="w-full z-50 sticky top-0">
       {/* ── Announcement Bar ── */}

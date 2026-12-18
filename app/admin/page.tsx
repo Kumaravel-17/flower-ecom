@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import AdminClient from "./AdminClient";
 
 export const metadata: Metadata = {
   title: "Admin | Florenza Bloom Studio",
-  description: "Manage storefront content and products (this browser only).",
+  description: "Manage orders, products, customers and storefront content (this browser only).",
   robots: { index: false, follow: false },
 };
 
 export default function AdminPage() {
-  return <AdminClient />;
+  return (
+    <Suspense fallback={null}>
+      <AdminClient />
+    </Suspense>
+  );
 }

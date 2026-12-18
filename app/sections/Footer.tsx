@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
 const socialIcons = [
@@ -46,10 +47,14 @@ export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
+  const isAdmin = (usePathname() || "").startsWith("/admin");
+
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (email && email.includes("@")) setSubscribed(true);
   };
+
+  if (isAdmin) return null;
 
   return (
     <footer className="bg-gray-900 text-gray-300">

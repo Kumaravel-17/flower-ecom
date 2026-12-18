@@ -1,17 +1,21 @@
-// next.config.js
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import path from "node:path";
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  // Pin the project root. A stray package-lock.json in the home folder
+  // otherwise makes Next/Turbopack treat ~ as the root and scan all of it.
   turbopack: {
-    root: __dirname,
+    root: path.resolve(process.cwd()),
   },
+  outputFileTracingRoot: path.resolve(process.cwd()),
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
     ],
   },
 };
 
-module.exports = nextConfig;
+export default nextConfig;
