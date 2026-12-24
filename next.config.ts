@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
-const backendUrl = process.env.BACKEND_URL || "http://localhost:5000";
+const backendUrl = (process.env.BACKEND_URL || "http://localhost:5000").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   // Pin the project root. A stray package-lock.json in the home folder
