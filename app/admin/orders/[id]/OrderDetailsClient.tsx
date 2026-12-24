@@ -33,7 +33,7 @@ export default function OrderDetailsClient({ id }: { id: string }) {
         <EmptyState
           icon="orders"
           title="Order not found"
-          body={`There's no order with ID ${id} in this browser.`}
+          body={`There's no order with ID ${id} in the database.`}
           action={
             <Link href={sectionHref("orders")} className="text-sm font-semibold text-[#b90064] hover:underline">
               Back to orders

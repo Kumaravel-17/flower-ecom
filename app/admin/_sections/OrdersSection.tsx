@@ -63,7 +63,7 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
   const { customers, upsertCustomer } = useCustomers();
   const toast = useToast();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [pick, setPick] = useState(0);
+  const [pick, setPick] = useState("");
   const [qty, setQty] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const sym = config.pricing.currencySymbol;
@@ -78,16 +78,16 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
   };
 
   const addLine = () => {
-    const product = config.products.find((p) => p.id === pick);
+    const product = config.products.find((p) => String(p.id) === pick);
     if (!product) return;
     const price = displayPrice(product, config.pricing);
-    const existing = draft.lineItems.find((li) => li.productId === product.id);
+    const existing = draft.lineItems.find((li) => String(li.productId) === String(product.id));
     set({
       lineItems: existing
-        ? draft.lineItems.map((li) => (li.productId === product.id ? { ...li, quantity: li.quantity + qty } : li))
+        ? draft.lineItems.map((li) => (String(li.productId) === String(product.id) ? { ...li, quantity: li.quantity + qty } : li))
         : [...draft.lineItems, { productId: product.id, productName: product.name, quantity: qty, price }],
     });
-    setPick(0);
+    setPick("");
     setQty(1);
   };
 
@@ -96,7 +96,7 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
     set(match ? { customer: name, email: draft.email || match.email } : { customer: name });
   };
 
-  const save = () => {
+  const save = async () => {
     if (!draft.customer.trim()) return setError("Customer name is required.");
     if (draft.lineItems.length === 0) return setError("Add at least one product.");
 
@@ -107,22 +107,18 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
       items: draft.lineItems.map((li) => `${li.productName} × ${li.quantity}`).join(", "),
       total,
     };
-    addOrder(order);
+    try {
+      const saved = await addOrder(order);
+      const email = draft.email.trim().toLowerCase();
+      const existing = customers.find((c) => (email && c.email.toLowerCase() === email) || c.name.toLowerCase() === order.customer.toLowerCase());
+      if (existing) upsertCustomer({ ...existing, orders: existing.orders + 1 });
+      else upsertCustomer({ id: `c${Date.now()}`, name: order.customer, email: draft.email.trim(), city: "", orders: 1 });
 
-    patchConfig({
-      products: config.products.map((p) => {
-        const li = draft.lineItems.find((x) => x.productId === p.id);
-        return li ? { ...p, stock: Math.max(0, (p.stock ?? 0) - li.quantity), sold: (p.sold ?? 0) + li.quantity } : p;
-      }),
-    });
-
-    const email = draft.email.trim().toLowerCase();
-    const existing = customers.find((c) => (email && c.email.toLowerCase() === email) || c.name.toLowerCase() === order.customer.toLowerCase());
-    if (existing) upsertCustomer({ ...existing, orders: existing.orders + 1 });
-    else upsertCustomer({ id: `c${Date.now()}`, name: order.customer, email: draft.email.trim(), city: "", orders: 1 });
-
-    toast(`Order ${order.id} created`);
-    close();
+      toast(`Order ${saved.id} created`);
+      close();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save order");
+    }
   };
 
   return (
@@ -169,10 +165,10 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
           <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-400">Products</h3>
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Product" className="min-w-[200px] flex-1">
-              <Select value={pick} onChange={(e) => setPick(Number(e.target.value))}>
-                <option value={0}>Choose a product…</option>
+              <Select value={pick} onChange={(e) => setPick(e.target.value)}>
+                <option value="">Choose a product…</option>
                 {config.products.map((p) => (
-                  <option key={p.id} value={p.id} disabled={(p.stock ?? 0) <= 0}>
+                  <option key={p.id} value={String(p.id)} disabled={(p.stock ?? 0) <= 0}>
                     {p.name} — {formatMoney(displayPrice(p, config.pricing), sym)}
                     {(p.stock ?? 0) <= 0 ? " (out of stock)" : ""}
                   </option>
@@ -223,6 +219,7 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
           </Field>
           <Field label="Source">
             <Select value={draft.type} onChange={(e) => set({ type: e.target.value as MockOrder["type"] })}>
+              <option>Online</option>
               <option>Manual</option>
               <option>Enquiry</option>
             </Select>
@@ -243,7 +240,7 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
 
 export default function OrdersSection() {
   const { config } = useSiteConfig();
-  const { orders, updateOrder, removeOrder } = useOrders();
+  const { orders, reloadOrders, updateOrder, removeOrder } = useOrders();
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string>("All");
@@ -278,11 +275,16 @@ export default function OrdersSection() {
     <div className="space-y-6">
       <PageHeader
         title="Orders"
-        description="Track, update and create customer orders."
+        description="Live customer bookings & orders stored in MongoDB."
         actions={
-          <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-            New order
-          </Button>
+          <>
+            <Button icon="reset" onClick={() => void reloadOrders()}>
+              Refresh
+            </Button>
+            <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
+              New order
+            </Button>
+          </>
         }
       />
 

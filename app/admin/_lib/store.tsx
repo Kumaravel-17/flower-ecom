@@ -12,6 +12,7 @@ import {
   type SetStateAction,
 } from "react";
 import type { Product } from "../../data/siteData";
+import { ordersApi, type ApiOrder } from "../../lib/api";
 import type { SitePricing } from "../../site/siteConfig";
 import type { BadgeTone } from "../_components/ui";
 import type { MockCustomer, MockOrder } from "../types";
@@ -36,32 +37,48 @@ export const OPEN_STATUSES = new Set(["Pending", "Paid", "Processing"]);
 
 export const LOW_STOCK = 10;
 
-const DEFAULT_ORDERS: MockOrder[] = [
-  { id: "FS-1024", customer: "Priya Mehta", email: "priya@example.com", phone: "+91 98765 43210", address: "Apt 402, Sunrise Towers, Mumbai, MH 400001", items: "Rose Bliss × 1", lineItems: [], total: 4149, status: "Shipped", date: "2026-05-02", time: "14:30", type: "Enquiry" },
-  { id: "FS-1025", customer: "Anjali Sharma", email: "anjali@example.com", phone: "+91 91234 56789", address: "Flat 12B, Green Park, New Delhi, DL 110016", items: "Pastel Dream × 2", lineItems: [], total: 9958, status: "Processing", date: "2026-05-03", time: "10:15", type: "Manual" },
-  { id: "FS-1026", customer: "Kavya Nair", email: "kavya@example.com", phone: "+91 88888 77777", address: "77 Orchid St, Indiranagar, Bengaluru, KA 560038", items: "Seasonal mix", lineItems: [], total: 2899, status: "Paid", date: "2026-05-04", time: "18:45", type: "Enquiry" },
-];
-
-const DEFAULT_CUSTOMERS: MockCustomer[] = [
-  { id: "c1", name: "Priya Mehta", email: "priya@example.com", city: "Mumbai", orders: 4 },
-  { id: "c2", name: "Anjali Sharma", email: "anjali@example.com", city: "Delhi", orders: 2 },
-  { id: "c3", name: "Kavya Nair", email: "kavya@example.com", city: "Bengaluru", orders: 6 },
-];
+const mapApiOrder = (o: ApiOrder): MockOrder => ({
+  id: o.orderNumber,
+  _id: o._id,
+  customer: o.customer,
+  email: o.email || "",
+  phone: o.phone || "",
+  address: o.address || "",
+  giftNote: o.giftNote || "",
+  items: o.items || "",
+  lineItems: (o.lineItems || []).map((li) => ({
+    productId: li.productId || "",
+    productName: li.productName,
+    quantity: li.quantity,
+    price: li.price,
+    image: li.image,
+    size: li.size,
+  })),
+  subtotal: o.subtotal,
+  shipping: o.shipping,
+  tax: o.tax,
+  total: o.total,
+  status: o.status,
+  date: o.date,
+  time: o.time,
+  type: o.type,
+});
 
 function useStoredList<T>(key: string, fallback: T[]) {
   const [items, setItems] = useState<T[]>(fallback);
   const [loaded, setLoaded] = useState(false);
 
-  // localStorage only exists in the browser, so it is read after mount.
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setItems(JSON.parse(raw) as T[]);
+      if (raw) {
+        const parsed = JSON.parse(raw) as T[];
+        queueMicrotask(() => setItems(parsed));
+      }
     } catch {
       /* ignore corrupt storage */
     }
-    setLoaded(true);
+    queueMicrotask(() => setLoaded(true));
   }, [key]);
 
   useEffect(() => {
@@ -80,6 +97,7 @@ type AdminData = {
   orders: MockOrder[];
   ordersLoaded: boolean;
   setOrders: Dispatch<SetStateAction<MockOrder[]>>;
+  reloadOrders: () => Promise<void>;
   customers: MockCustomer[];
   customersLoaded: boolean;
   setCustomers: Dispatch<SetStateAction<MockCustomer[]>>;
@@ -87,13 +105,30 @@ type AdminData = {
 
 const AdminDataContext = createContext<AdminData | null>(null);
 
-/** One shared copy of orders and customers for every admin screen. */
+/** Shared live orders (MongoDB) and customers for every admin screen. */
 export function AdminDataProvider({ children }: { children: ReactNode }) {
-  const [orders, setOrders, ordersLoaded] = useStoredList<MockOrder>(ORDERS_KEY, DEFAULT_ORDERS);
-  const [customers, setCustomers, customersLoaded] = useStoredList<MockCustomer>(CUSTOMERS_KEY, DEFAULT_CUSTOMERS);
+  const [orders, setOrders] = useState<MockOrder[]>([]);
+  const [ordersLoaded, setOrdersLoaded] = useState(false);
+  const [customers, setCustomers, customersLoaded] = useStoredList<MockCustomer>(CUSTOMERS_KEY, []);
+
+  const reloadOrders = useCallback(async () => {
+    try {
+      const res = await ordersApi.adminList();
+      setOrders(res.data.map(mapApiOrder));
+    } catch {
+      /* ignore when unauthenticated */
+    } finally {
+      setOrdersLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void reloadOrders();
+  }, [reloadOrders]);
+
   const value = useMemo(
-    () => ({ orders, ordersLoaded, setOrders, customers, customersLoaded, setCustomers }),
-    [orders, ordersLoaded, setOrders, customers, customersLoaded, setCustomers]
+    () => ({ orders, ordersLoaded, setOrders, reloadOrders, customers, customersLoaded, setCustomers }),
+    [orders, ordersLoaded, reloadOrders, customers, customersLoaded, setCustomers]
   );
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>;
 }
@@ -105,16 +140,71 @@ function useAdminData() {
 }
 
 export function useOrders() {
-  const { orders, ordersLoaded: loaded, setOrders } = useAdminData();
+  const { orders, ordersLoaded: loaded, setOrders, reloadOrders } = useAdminData();
 
   const updateOrder = useCallback(
-    (id: string, partial: Partial<MockOrder>) => setOrders((list) => list.map((o) => (o.id === id ? { ...o, ...partial } : o))),
+    (id: string, partial: Partial<MockOrder>) => {
+      setOrders((list) => list.map((o) => (o.id === id ? { ...o, ...partial } : o)));
+      void ordersApi
+        .update(id, {
+          status: partial.status,
+          customer: partial.customer,
+          email: partial.email,
+          phone: partial.phone,
+          address: partial.address,
+          giftNote: partial.giftNote,
+          date: partial.date,
+          time: partial.time,
+          type: partial.type,
+        })
+        .catch(() => {
+          void reloadOrders();
+        });
+    },
+    [setOrders, reloadOrders]
+  );
+
+  const removeOrder = useCallback(
+    (id: string) => {
+      setOrders((list) => list.filter((o) => o.id !== id));
+      void ordersApi.remove(id).catch(() => {
+        void reloadOrders();
+      });
+    },
+    [setOrders, reloadOrders]
+  );
+
+  const addOrder = useCallback(
+    async (order: MockOrder) => {
+      const res = await ordersApi.create({
+        customer: order.customer,
+        email: order.email,
+        phone: order.phone,
+        address: order.address,
+        giftNote: order.giftNote,
+        lineItems: order.lineItems.map((li) => ({
+          productId: String(li.productId),
+          productName: li.productName,
+          image: li.image,
+          size: li.size,
+          quantity: li.quantity,
+          price: li.price,
+        })),
+        shipping: order.shipping ?? 0,
+        tax: order.tax ?? 0,
+        status: order.status,
+        type: order.type,
+        date: order.date,
+        time: order.time,
+      });
+      const saved = mapApiOrder(res.data);
+      setOrders((list) => [saved, ...list]);
+      return saved;
+    },
     [setOrders]
   );
-  const removeOrder = useCallback((id: string) => setOrders((list) => list.filter((o) => o.id !== id)), [setOrders]);
-  const addOrder = useCallback((order: MockOrder) => setOrders((list) => [order, ...list]), [setOrders]);
 
-  return { orders, loaded, setOrders, updateOrder, removeOrder, addOrder };
+  return { orders, loaded, setOrders, reloadOrders, updateOrder, removeOrder, addOrder };
 }
 
 export function useCustomers() {
@@ -132,9 +222,9 @@ export function useCustomers() {
 
 /* ─── Helpers ────────────────────────────────────────────────────────────── */
 
-/** Products are stored in a base unit; the storefront multiplies for display. */
-export function displayPrice(p: Pick<Product, "price">, pricing: SitePricing) {
-  return Math.round(p.price * (pricing.multiplyFromStoredPrice || 1));
+/** API products store display price directly; fallback defaults multiply for display. */
+export function displayPrice(p: Pick<Product, "price" | "fromApi">, pricing: SitePricing) {
+  return p.fromApi ? Math.round(p.price) : Math.round(p.price * (pricing.multiplyFromStoredPrice || 1));
 }
 
 export function toStoredPrice(display: number, pricing: SitePricing) {

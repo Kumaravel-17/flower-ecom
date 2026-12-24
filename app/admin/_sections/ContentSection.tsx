@@ -1,6 +1,14 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  configToSections,
+  contentApi,
+  sectionPayloadFromConfig,
+  sectionsToConfigPatch,
+  type ContentSectionName,
+  type ContentSectionsMap,
+} from "../../lib/api";
 import { useSiteConfig } from "../../site/SiteConfigProvider";
 import type { SiteConfig } from "../../site/siteConfig";
 import {
@@ -113,7 +121,7 @@ function Block({ title, description, children }: { title: string; description?: 
 
 /* ─── Groups ─────────────────────────────────────────────────────────────── */
 
-type Group = { id: string; label: string; description: string; page?: string; render: () => ReactNode };
+type Group = { id: ContentSectionName; label: string; description: string; page?: string; render: () => ReactNode };
 
 function BrandGroup() {
   const { config, patchConfig } = useSiteConfig();
@@ -167,23 +175,37 @@ function BrandGroup() {
 function NavigationGroup() {
   const { config, patchConfig } = useSiteConfig();
   return (
-    <ListEditor
-      items={config.navLinks}
-      onChange={(navLinks) => patchConfig({ navLinks })}
-      newItem={() => ({ label: "New link", href: "/" })}
-      addLabel="Add link"
-      title={(l) => l.label || "Untitled"}
-      render={(l, update) => (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <TextField label="Label" value={l.label} onChange={(label) => update({ label })} />
-          <TextField label="Link" value={l.href} onChange={(href) => update({ href })} placeholder="/shop" />
-        </div>
-      )}
-    />
+    <div className="space-y-6">
+      <Block title="Announcement bar">
+        <TextField
+          label="Announcement"
+          hint="Shown above the navigation on every page."
+          value={config.announcement}
+          onChange={(announcement) => patchConfig({ announcement })}
+        />
+      </Block>
+      <Block title="Menu links">
+        <ListEditor
+          items={config.navLinks}
+          onChange={(navLinks) => patchConfig({ navLinks })}
+          newItem={() => ({ label: "New link", href: "/" })}
+          addLabel="Add link"
+          title={(l) => l.label || "Untitled"}
+          render={(l, update) => (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label="Label" value={l.label} onChange={(label) => update({ label })} />
+              <TextField label="Link" value={l.href} onChange={(href) => update({ href })} placeholder="/shop" />
+            </div>
+          )}
+        />
+      </Block>
+    </div>
   );
 }
 
 function HomeGroup() {
+  const { config } = useSiteConfig();
+  const patch = useObjectPatch();
   return (
     <div className="space-y-8">
       <Block title="Hero" description="The heading reads: prefix + italic word + middle + highlight word.">
@@ -220,6 +242,64 @@ function HomeGroup() {
           ]}
         />
       </Block>
+      <Block
+        title="Atelier story section"
+        description="The framed image, story copy, floating badge, stats, buttons and 3-step process on the home page."
+      >
+        <ObjectFields
+          k="atelierStory"
+          cols={3}
+          fields={[
+            { key: "eyebrow", label: "Eyebrow" },
+            { key: "badgeValue", label: "Floating badge value" },
+            { key: "badgeLabel", label: "Floating badge label" },
+            { key: "titleBefore", label: "Heading prefix" },
+            { key: "titleItalic", label: "Italic highlight" },
+            { key: "titleAfter", label: "Heading suffix" },
+            { key: "paragraph1", label: "Paragraph 1", multiline: true },
+            { key: "paragraph2", label: "Paragraph 2", multiline: true },
+            { key: "image", label: "Section image", image: true },
+            { key: "imageAlt", label: "Image alt text", wide: true },
+            { key: "primaryCtaLabel", label: "Primary button label" },
+            { key: "primaryCtaHref", label: "Primary button link" },
+            { key: "secondaryCtaLabel", label: "Secondary button label" },
+            { key: "secondaryCtaHref", label: "Secondary button link" },
+          ]}
+        />
+        <div className="space-y-2 pt-2">
+          <p className="text-xs font-semibold text-stone-600">Stats row</p>
+          <ListEditor
+            items={config.atelierStory.highlights}
+            onChange={(highlights) => patch("atelierStory", { highlights })}
+            newItem={() => ({ value: "100%", label: "New stat" })}
+            addLabel="Add stat"
+            title={(h) => `${h.value} ${h.label}`}
+            render={(h, update) => (
+              <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
+                <TextField label="Value" value={h.value} onChange={(value) => update({ value })} />
+                <TextField label="Label" value={h.label} onChange={(label) => update({ label })} />
+              </div>
+            )}
+          />
+        </div>
+        <div className="space-y-2 pt-2">
+          <p className="text-xs font-semibold text-stone-600">Craft process steps</p>
+          <ListEditor
+            items={config.atelierStory.steps}
+            onChange={(steps) => patch("atelierStory", { steps })}
+            newItem={() => ({ step: "04", title: "New step", desc: "Description" })}
+            addLabel="Add step"
+            title={(s) => `${s.step} ${s.title}`}
+            render={(s, update) => (
+              <div className="grid gap-3 sm:grid-cols-[90px_1fr]">
+                <TextField label="Step" value={s.step} onChange={(step) => update({ step })} />
+                <TextField label="Title" value={s.title} onChange={(title) => update({ title })} />
+                <TextField label="Description" value={s.desc} onChange={(desc) => update({ desc })} multiline rows={2} className="sm:col-span-2" />
+              </div>
+            )}
+          />
+        </div>
+      </Block>
       <Block title="Featured products strip">
         <ObjectFields
           k="homeFeatured"
@@ -230,6 +310,37 @@ function HomeGroup() {
             { key: "viewAllLabel", label: "View-all button" },
           ]}
         />
+      </Block>
+      <Block
+        title="FAQ section"
+        description="Expandable questions and answers shown above the newsletter on the home page."
+      >
+        <ObjectFields
+          k="faq"
+          fields={[
+            { key: "eyebrow", label: "Eyebrow" },
+            { key: "title", label: "Title" },
+            { key: "subtitle", label: "Subtitle", multiline: true },
+            { key: "image", label: "Side image", image: true },
+            { key: "imageAlt", label: "Image alt text", wide: true },
+          ]}
+        />
+        <div className="space-y-2 pt-2">
+          <p className="text-xs font-semibold text-stone-600">Questions &amp; answers</p>
+          <ListEditor
+            items={config.faq.items}
+            onChange={(items) => patch("faq", { items })}
+            newItem={() => ({ question: "New question?", answer: "Answer here." })}
+            addLabel="Add question"
+            title={(item) => item.question || "Untitled question"}
+            render={(item, update) => (
+              <div className="space-y-3">
+                <TextField label="Question" value={item.question} onChange={(question) => update({ question })} />
+                <TextField label="Answer" value={item.answer} onChange={(answer) => update({ answer })} multiline rows={2} />
+              </div>
+            )}
+          />
+        </div>
       </Block>
       <Block title="Newsletter strip">
         <ObjectFields
@@ -430,21 +541,12 @@ function AboutGroup() {
       <Block title="Hero">
         <ObjectFields
           k="about"
+          cols={3}
           fields={[
+            { key: "heroEyebrow", label: "Eyebrow" },
             { key: "heroTitle", label: "Title" },
             { key: "heroSubtitle", label: "Subtitle" },
             { key: "heroImage", label: "Hero image", image: true },
-          ]}
-        />
-      </Block>
-      <Block title="Our roots">
-        <ObjectFields
-          k="about"
-          fields={[
-            { key: "rootsTitle", label: "Title", wide: true },
-            { key: "rootsP1", label: "Paragraph 1", multiline: true },
-            { key: "rootsP2", label: "Paragraph 2", multiline: true },
-            { key: "rootsImage", label: "Image", image: true },
           ]}
         />
       </Block>
@@ -466,6 +568,192 @@ function AboutGroup() {
           )}
         />
       </Block>
+      <Block title="Mission & vision">
+        <ObjectFields
+          k="about"
+          cols={3}
+          fields={[
+            { key: "missionEyebrow", label: "Eyebrow" },
+            { key: "missionTitleBefore", label: "Heading prefix" },
+            { key: "missionTitleItalic", label: "Italic highlight" },
+            { key: "missionTitleAfter", label: "Heading suffix" },
+            { key: "missionSignature", label: "Signature" },
+            { key: "missionBadgeTitle", label: "Badge title" },
+            { key: "missionBadgeSubtitle", label: "Badge subtitle" },
+            { key: "missionP1", label: "Paragraph 1", multiline: true },
+            { key: "missionP2", label: "Paragraph 2", multiline: true },
+            { key: "missionImage", label: "Mission image", image: true },
+          ]}
+        />
+      </Block>
+      <Block title="Our roots">
+        <ObjectFields
+          k="about"
+          fields={[
+            { key: "rootsEyebrow", label: "Eyebrow" },
+            { key: "rootsTitle", label: "Title" },
+            { key: "rootsP1", label: "Paragraph 1", multiline: true },
+            { key: "rootsP2", label: "Paragraph 2", multiline: true },
+            { key: "rootsImage", label: "Image", image: true },
+          ]}
+        />
+        <div className="space-y-2 pt-2">
+          <p className="text-xs font-semibold text-stone-600">Roots highlights</p>
+          <ListEditor
+            items={config.about.rootsHighlights}
+            onChange={(rootsHighlights) => patch("about", { rootsHighlights })}
+            newItem={() => ({ value: "100%", label: "New highlight" })}
+            addLabel="Add highlight"
+            title={(h) => `${h.value} ${h.label}`}
+            render={(h, update) => (
+              <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
+                <TextField label="Value" value={h.value} onChange={(value) => update({ value })} />
+                <TextField label="Label" value={h.label} onChange={(label) => update({ label })} />
+              </div>
+            )}
+          />
+        </div>
+      </Block>
+      <Block title="Values">
+        <ObjectFields
+          k="about"
+          fields={[
+            { key: "valuesEyebrow", label: "Eyebrow" },
+            { key: "valuesTitle", label: "Title" },
+          ]}
+        />
+        <ListEditor
+          items={config.about.values}
+          onChange={(values) => patch("about", { values })}
+          newItem={() => ({ icon: "🌱", title: "New value", text: "Description" })}
+          addLabel="Add value"
+          title={(v) => `${v.icon} ${v.title}`}
+          render={(v, update) => (
+            <div className="grid gap-3 sm:grid-cols-[80px_1fr]">
+              <TextField label="Icon" value={v.icon} onChange={(icon) => update({ icon })} />
+              <TextField label="Title" value={v.title} onChange={(title) => update({ title })} />
+              <TextField label="Description" value={v.text} onChange={(text) => update({ text })} multiline rows={2} className="sm:col-span-2" />
+            </div>
+          )}
+        />
+      </Block>
+      <Block title="Farm to foyer card">
+        <ObjectFields
+          k="about"
+          fields={[
+            { key: "farmEyebrow", label: "Eyebrow" },
+            { key: "farmTitle", label: "Title" },
+            { key: "farmDescription", label: "Description", multiline: true },
+            { key: "farmImage", label: "Image", image: true },
+          ]}
+        />
+      </Block>
+      <Block title="Team">
+        <ObjectFields
+          k="about"
+          fields={[
+            { key: "teamEyebrow", label: "Eyebrow" },
+            { key: "teamTitle", label: "Title" },
+          ]}
+        />
+        <ListEditor
+          items={config.about.team}
+          onChange={(team) => patch("about", { team })}
+          newItem={() => ({ name: "Member", role: "Role", quote: "Quote", img: "", alt: "" })}
+          addLabel="Add member"
+          title={(m) => `${m.name} · ${m.role}`}
+          render={(m, update) => (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label="Name" value={m.name} onChange={(name) => update({ name })} />
+              <TextField label="Role" value={m.role} onChange={(role) => update({ role })} />
+              <TextField label="Quote" value={m.quote} onChange={(quote) => update({ quote })} multiline rows={2} className="sm:col-span-2" />
+              <TextField label="Image alt" value={m.alt} onChange={(alt) => update({ alt })} className="sm:col-span-2" />
+              <div className="sm:col-span-2">
+                <ImageField label="Portrait" value={m.img} onChange={(img) => update({ img })} />
+              </div>
+            </div>
+          )}
+        />
+      </Block>
+      <Block title="Newsletter call-to-action">
+        <ObjectFields
+          k="about"
+          cols={3}
+          fields={[
+            { key: "ctaEyebrow", label: "Eyebrow" },
+            { key: "ctaTitle", label: "Title" },
+            { key: "ctaButtonLabel", label: "Button label" },
+            { key: "ctaDescription", label: "Description", multiline: true },
+            { key: "ctaSuccessMessage", label: "Success message", wide: true },
+          ]}
+        />
+      </Block>
+    </div>
+  );
+}
+
+function ContactGroup() {
+  const { config } = useSiteConfig();
+  const patch = useObjectPatch();
+  return (
+    <div className="space-y-8">
+      <Block title="Hero">
+        <ObjectFields
+          k="contact"
+          fields={[
+            { key: "eyebrow", label: "Eyebrow" },
+            { key: "title", label: "Title" },
+            { key: "description", label: "Description", multiline: true },
+            { key: "heroImage", label: "Hero image", image: true },
+            { key: "heroImageAlt", label: "Image alt text", wide: true },
+          ]}
+        />
+      </Block>
+      <Block title="Form & studio info">
+        <ObjectFields
+          k="contact"
+          cols={3}
+          fields={[
+            { key: "formTitle", label: "Form title" },
+            { key: "submitLabel", label: "Submit button" },
+            { key: "sidebarTitle", label: "Sidebar title" },
+            { key: "addressLabel", label: "Address heading" },
+            { key: "addressLine1", label: "Address line 1" },
+            { key: "addressLine2", label: "Address line 2" },
+            { key: "phoneLabel", label: "Phone heading" },
+            { key: "phone", label: "Phone number" },
+            { key: "hoursLabel", label: "Hours heading" },
+            { key: "dispatchEyebrow", label: "Dispatch eyebrow" },
+            { key: "dispatchNote", label: "Dispatch note", multiline: true },
+          ]}
+        />
+      </Block>
+      <Block title="Boutique hours">
+        <ListEditor
+          items={config.contact.hours}
+          onChange={(hours) => patch("contact", { hours })}
+          newItem={() => ({ day: "Mon — Fri", time: "09:00 — 18:00" })}
+          addLabel="Add hours row"
+          title={(h) => `${h.day} · ${h.time}`}
+          render={(h, update) => (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label="Day" value={h.day} onChange={(day) => update({ day })} />
+              <TextField label="Time" value={h.time} onChange={(time) => update({ time })} />
+            </div>
+          )}
+        />
+      </Block>
+      <Block title="Bottom event CTA">
+        <ObjectFields
+          k="contact"
+          cols={3}
+          fields={[
+            { key: "footerCtaPrefix", label: "Prefix text" },
+            { key: "footerCtaLabel", label: "Link label" },
+            { key: "footerCtaHref", label: "Link URL" },
+          ]}
+        />
+      </Block>
     </div>
   );
 }
@@ -482,6 +770,21 @@ function FooterGroup() {
             { key: "newsletterEyebrow", label: "Newsletter eyebrow" },
             { key: "copyrightLine", label: "Copyright line" },
           ]}
+        />
+      </Block>
+      <Block title="Legal links">
+        <ListEditor
+          items={config.footer.legalLinks ?? []}
+          onChange={(legalLinks) => patchConfig({ footer: { ...config.footer, legalLinks } })}
+          newItem={() => ({ label: "Policy", href: "#" })}
+          addLabel="Add legal link"
+          title={(l) => l.label || "Untitled"}
+          render={(l, update) => (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label="Label" value={l.label} onChange={(label) => update({ label })} />
+              <TextField label="Link" value={l.href} onChange={(href) => update({ href })} />
+            </div>
+          )}
         />
       </Block>
       <Block title="Link columns">
@@ -532,23 +835,90 @@ function FooterGroup() {
 
 const GROUPS: Group[] = [
   { id: "brand", label: "Brand & colours", description: "Store name, announcement bar, colours and pricing.", page: "/", render: () => <BrandGroup /> },
-  { id: "nav", label: "Navigation", description: "Links in the top menu.", page: "/", render: () => <NavigationGroup /> },
-  { id: "home", label: "Home page", description: "Hero, featured strip and newsletter.", page: "/", render: () => <HomeGroup /> },
+  { id: "navigation", label: "Navigation", description: "Announcement bar and links in the top menu.", page: "/", render: () => <NavigationGroup /> },
+  { id: "home", label: "Home page", description: "Hero, Atelier story, featured strip, FAQ and newsletter.", page: "/", render: () => <HomeGroup /> },
   { id: "occasions", label: "Occasions", description: "The shop-by-occasion grid on the home page.", page: "/", render: () => <OccasionsGroup /> },
-  { id: "why", label: "Why us & trust", description: "Reasons to buy and trust badges.", page: "/", render: () => <WhyGroup /> },
+  { id: "trust", label: "Why us & trust", description: "Reasons to buy and trust badges.", page: "/", render: () => <WhyGroup /> },
   { id: "testimonials", label: "Testimonials", description: "Customer reviews on the home page.", page: "/", render: () => <TestimonialsGroup /> },
   { id: "shop", label: "Shop page", description: "Shop hero and sidebar.", page: "/shop", render: () => <ShopGroup /> },
   { id: "cart", label: "Cart page", description: "Shopping bag labels and empty state.", page: "/cart", render: () => <CartGroup /> },
-  { id: "about", label: "About page", description: "Your story, images and stats.", page: "/about", render: () => <AboutGroup /> },
-  { id: "footer", label: "Footer", description: "Footer text and link columns.", page: "/", render: () => <FooterGroup /> },
+  { id: "about", label: "About page", description: "Story, mission, values, team, images and stats.", page: "/about", render: () => <AboutGroup /> },
+  { id: "contact", label: "Contact page", description: "Hero, form text, address, phone and hours.", page: "/contact", render: () => <ContactGroup /> },
+  { id: "footer", label: "Footer", description: "Footer text, legal links and link columns.", page: "/", render: () => <FooterGroup /> },
 ];
 
 export default function ContentSection() {
-  const { exportJson, importJson, resetToDefaults } = useSiteConfig();
+  const { config, patchConfig, exportJson, importJson, resetToDefaults, reloadFromApi } = useSiteConfig();
   const toast = useToast();
-  const [groupId, setGroupId] = useState(GROUPS[0].id);
+  const [groupId, setGroupId] = useState<ContentSectionName>(GROUPS[0].id);
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<string>("Loading draft…");
   const fileRef = useRef<HTMLInputElement>(null);
   const group = GROUPS.find((g) => g.id === groupId) ?? GROUPS[0];
+
+  useEffect(() => {
+    let active = true;
+    contentApi
+      .getDraft()
+      .then((res) => {
+        if (!active) return;
+        const patch = sectionsToConfigPatch(res.data);
+        if (Object.keys(patch).length > 0) patchConfig(patch);
+        setDraftStatus(
+          res.publishedAt
+            ? `Last published ${new Date(res.publishedAt).toLocaleString("en-IN")}`
+            : "Not published yet — click Publish live after saving."
+        );
+      })
+      .catch((err) => {
+        if (active) setDraftStatus(err instanceof Error ? err.message : "Could not load draft");
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const saveSection = async () => {
+    setSaving(true);
+    try {
+      const payload = sectionPayloadFromConfig(group.id, config);
+      await contentApi.updateSection(group.id, payload);
+      // Keep announcement synced between brand and navigation sections
+      if (group.id === "brand") {
+        await contentApi.updateSection("navigation", sectionPayloadFromConfig("navigation", config));
+      } else if (group.id === "navigation") {
+        await contentApi.updateSection("brand", sectionPayloadFromConfig("brand", config));
+      }
+      toast(`Saved “${group.label}” draft`);
+      setDraftStatus("Draft saved — click Publish live to update the storefront.");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not save section", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const publishLive = async () => {
+    setPublishing(true);
+    try {
+      // Save every section (not just the active tab) before publishing
+      await contentApi.replaceDraft(configToSections(config));
+      const res = await contentApi.publish();
+      await reloadFromApi();
+      setDraftStatus(
+        res.publishedAt
+          ? `Published live ${new Date(res.publishedAt).toLocaleString("en-IN")}`
+          : "Published live"
+      );
+      toast("Site content published live");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Publish failed", "error");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   const download = () => {
     const blob = new Blob([exportJson()], { type: "application/json" });
@@ -562,16 +932,26 @@ export default function ContentSection() {
   };
 
   const upload = async (file: File) => {
-    const res = importJson(await file.text());
-    if (res.ok) toast("Content imported");
-    else toast(`Import failed: ${res.error}`, "error");
+    const text = await file.text();
+    const res = importJson(text);
+    if (!res.ok) return toast(`Import failed: ${res.error}`, "error");
+
+    try {
+      const parsed = JSON.parse(text) as Partial<SiteConfig>;
+      const sections: Partial<ContentSectionsMap> = configToSections({ ...config, ...parsed });
+      await contentApi.replaceDraft(sections);
+      setDraftStatus("Imported to draft — click Publish live to update storefront.");
+      toast("Content imported to draft");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to save imported draft", "error");
+    }
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Site content"
-        description="Edit the words, images and colours on your storefront. Changes save automatically."
+        description="Edit sections, save your draft to MongoDB, then publish to update the live storefront."
         actions={
           <>
             <Button icon="download" onClick={download}>
@@ -587,21 +967,22 @@ export default function ContentSection() {
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) upload(f);
+                if (f) void upload(f);
                 e.target.value = "";
               }}
             />
             <Button
-              variant="danger"
+              variant="secondary"
               icon="reset"
               onClick={() => {
-                if (confirm("Reset all site content and products to the built-in defaults? Export first if you want a backup.")) {
-                  resetToDefaults();
-                  toast("Content reset to defaults");
-                }
+                resetToDefaults();
+                toast("Reloaded published content from backend");
               }}
             >
-              Reset
+              Reload
+            </Button>
+            <Button variant="primary" icon="check" disabled={publishing} onClick={() => void publishLive()}>
+              {publishing ? "Publishing…" : "Publish live"}
             </Button>
           </>
         }
@@ -612,7 +993,7 @@ export default function ContentSection() {
         <nav className="lg:sticky lg:top-6 lg:self-start">
           <select
             value={groupId}
-            onChange={(e) => setGroupId(e.target.value)}
+            onChange={(e) => setGroupId(e.target.value as ContentSectionName)}
             className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm lg:hidden"
             aria-label="Content group"
           >
@@ -646,21 +1027,36 @@ export default function ContentSection() {
               <h2 className="text-base font-semibold text-stone-900">{group.label}</h2>
               <p className="text-sm text-stone-500">{group.description}</p>
             </div>
-            {group.page && (
-              <a
-                href={group.page}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#b90064] hover:underline"
-              >
-                Open page <Icon name="external" className="w-3.5 h-3.5" />
-              </a>
-            )}
+            <div className="flex items-center gap-3">
+              {group.page && (
+                <a
+                  href={group.page}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#b90064] hover:underline"
+                >
+                  Open page <Icon name="external" className="w-3.5 h-3.5" />
+                </a>
+              )}
+              <Button size="sm" variant="secondary" disabled={saving} onClick={() => void saveSection()}>
+                {saving ? "Saving…" : "Save section"}
+              </Button>
+            </div>
           </div>
           <div className="p-6">{group.render()}</div>
-          <div className="flex items-center gap-2 border-t border-stone-100 px-6 py-3 text-xs text-stone-500">
-            <Icon name="check" className="w-3.5 h-3.5 text-emerald-500" />
-            Saved automatically. Open storefront tabs update live.
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 px-6 py-3 text-xs text-stone-500">
+            <span className="flex items-center gap-2">
+              <Icon name="check" className="w-3.5 h-3.5 text-emerald-500" />
+              {draftStatus}
+            </span>
+            <button
+              type="button"
+              onClick={() => void publishLive()}
+              disabled={publishing}
+              className="font-semibold text-[#b90064] hover:underline disabled:opacity-50"
+            >
+              {publishing ? "Publishing…" : "Publish draft live →"}
+            </button>
           </div>
         </Card>
       </div>

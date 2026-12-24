@@ -3,13 +3,23 @@
 :root {
   --background: #fcf9f8;
   --foreground: #1c1b1b;
-  --blush-pink: #FFF0F5;
-  --petal-pink: #E6007E;
-  --primary: #b90064;
+  --text-heading: #1c1b1b;
+  --text-body: #5a3f47;
+  --text-muted: #8e6f77;
+  --border-soft: #ebd7df;
+  --blush-pink: #f9eff3;
+  --petal-pink: #e6007e;
+  --primary: #db2777;
+  --site-primary: #db2777;
+  --site-accent: #e6007e;
+  --site-hero-blush: #fff0f5;
+  --primary-deep: #b90064;
   --primary-container: #e6007e;
-  --secondary: #665c60;
+  --secondary: #5a3f47;
   --surface: #fcf9f8;
-  --surface-variant: #e5e2e1;
+  --surface-tint: #f8eff3;
+  --surface-variant: #efe4e8;
+  --ink-dark: #181115;
   --outline: #8e6f77;
 }
 
@@ -20,45 +30,198 @@
   --font-eb-garamond: var(--font-eb-garamond);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #f4d6e3;
+  color: #1c1b1b;
 }
 
 .font-eb-garamond {
-  font-family: var(--font-eb-garamond), serif;
+  font-family: var(--font-eb-garamond), Georgia, serif;
 }
 
 .ambient-shadow {
-  box-shadow: 0 20px 40px -10px rgba(230, 0, 126, 0.08);
+  box-shadow: 0 24px 48px -18px rgba(105, 36, 67, 0.14);
 }
 
 .ambient-card {
   background-color: #ffffff;
-  box-shadow: 0 20px 40px -10px rgba(185, 0, 100, 0.08);
+  border: 1px solid #f0e2e8;
+  box-shadow: 0 18px 42px -24px rgba(105, 36, 67, 0.16);
 }
 
 .bloom-gradient {
-  background: linear-gradient(135deg, #FFF0F5 0%, #FFFFFF 100%);
+  background: linear-gradient(135deg, #f9eff3 0%, #fcf9f8 55%, #ffffff 100%);
 }
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ─── Motion Keyframes ───────────────────────────────────────────────────── */
 
 @keyframes float {
   0%, 100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-12px);
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes floatAlt {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes driftSlow {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(18px, -14px) scale(1.06);
+  }
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmerSweep {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes gentleSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
 .floating-card {
-  animation: float 3s ease-in-out infinite;
+  animation: float 4.5s ease-in-out infinite;
+}
+
+.floating-card-alt {
+  animation: floatAlt 5.5s ease-in-out infinite;
+}
+
+.drift-slow {
+  animation: driftSlow 12s ease-in-out infinite;
+}
+
+.ken-burns {
+  animation: kenBurns 18s ease-in-out infinite alternate;
+}
+
+.spin-ultra-slow {
+  animation: gentleSpin 60s linear infinite;
+}
+
+.hero-enter {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-scale {
+  animation: scaleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Luxury light-sweep sheen on primary CTA buttons */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  animation: shimmerSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  .floating-card,
+  .floating-card-alt,
+  .drift-slow,
+  .ken-burns,
+  .spin-ultra-slow,
+  .hero-enter,
+  .hero-enter-scale,
+  .btn-sheen:hover::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,48 +1,94 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import ProductCard from "../components/ProductCard";
-import { useSiteConfig } from "../site/SiteConfigProvider";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import ApiErrorFallback from "../components/ApiErrorFallback";
+import ProductCard from "../components/ProductCard";
+import Reveal from "../components/Reveal";
+import type { Product } from "../data/siteData";
+import { apiProductToFrontend, productsApi, type ProductQuery } from "../lib/api";
+import { BANNER_STYLES } from "../lib/bannerStyles";
+import { useSiteConfig } from "../site/SiteConfigProvider";
+
+type SortKey = NonNullable<ProductQuery["sort"]>;
 
 export default function ShopClient() {
   const { config } = useSiteConfig();
-  const { products, shopHero, shopSidebar, design } = config;
+  const { shopHero, shopSidebar, design } = config;
 
   const [selectedFlowerTypes, setSelectedFlowerTypes] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState("featured");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
+  const [sortBy, setSortBy] = useState<SortKey>("featured");
   const [flowerName, setFlowerName] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const flowerTypes = useMemo(() => {
-    const set = new Set(products.map((p) => p.category));
-    return Array.from(set).sort();
-  }, [products]);
+  const [apiItems, setApiItems] = useState<Product[]>([]);
+  const [apiTotal, setApiTotal] = useState(0);
+  const [apiPages, setApiPages] = useState(1);
+  const [apiTypes, setApiTypes] = useState<string[]>([]);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+  const [loadedKey, setLoadedKey] = useState("");
+  const requestKey = `${debouncedSearch}|${selectedFlowerTypes.join(",")}|${sortBy}|${currentPage}|${retryTick}`;
+  const loading = loadedKey !== requestKey;
 
   const itemsPerPage = 6;
 
-  const filteredProducts = products.filter((product) => {
-    if (selectedFlowerTypes.length > 0 && !selectedFlowerTypes.includes(product.category)) return false;
-    if (flowerName && !product.name.toLowerCase().includes(flowerName.toLowerCase())) return false;
-    if (minPrice && product.price < Number(minPrice)) return false;
-    if (maxPrice && product.price > Number(maxPrice)) return false;
-    return true;
-  });
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(flowerName.trim());
+    }, 250);
+    return () => clearTimeout(t);
+  }, [flowerName]);
 
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortBy === "price-low") return a.price - b.price;
-    if (sortBy === "price-high") return b.price - a.price;
-    if (sortBy === "rating") return b.rating - a.rating;
-    if (sortBy === "newest") return b.id - a.id;
-    return 0;
-  });
+  useEffect(() => {
+    let active = true;
+    productsApi
+      .list({
+        search: debouncedSearch || undefined,
+        types: selectedFlowerTypes.length ? selectedFlowerTypes : undefined,
+        sort: sortBy,
+        page: currentPage,
+        limit: itemsPerPage,
+      })
+      .then((res) => {
+        if (!active) return;
+        setApiError(null);
+        setApiItems(res.data.map(apiProductToFrontend));
+        setApiTotal(res.total);
+        setApiPages(Math.max(1, res.pages));
+        setApiTypes(Array.isArray(res.types) ? res.types : []);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setApiError(err instanceof Error ? err.message : "Could not load products. Please try again.");
+        setApiItems([]);
+        setApiTotal(0);
+        setApiPages(1);
+        setApiTypes([]);
+      })
+      .finally(() => {
+        if (active) setLoadedKey(requestKey);
+      });
 
-  const totalPages = Math.ceil(sortedProducts.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const displayedProducts = sortedProducts.slice(startIndex, endIndex);
+    return () => {
+      active = false;
+    };
+  }, [debouncedSearch, selectedFlowerTypes, sortBy, currentPage, requestKey]);
+
+  const flowerTypes = apiTypes;
+  const totalCount = apiTotal;
+  const totalPages = apiPages;
+  const displayedProducts = apiItems;
+
+  if (!loading && apiError) {
+    return (
+      <ApiErrorFallback
+        message={apiError}
+        onRetry={() => setRetryTick((n) => n + 1)}
+      />
+    );
+  }
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -58,88 +104,59 @@ export default function ShopClient() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: design.pageBackground }}>
-      <section className="relative h-[614px] min-h-[500px] w-full flex items-center overflow-hidden mb-[120px]">
+      <section className="relative h-[540px] sm:h-[600px] w-full flex items-center overflow-hidden mb-16 sm:mb-20 border-b border-[#efe2e8]">
         <div className="absolute inset-0 w-full h-full">
-          <img alt="Shop hero" className="w-full h-full object-cover object-center" src={shopHero.image} />
+          {shopHero.image && (
+            <img alt="Shop hero" className="ken-burns w-full h-full object-cover object-center" src={shopHero.image} />
+          )}
           <div
             className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, rgba(252, 249, 248, 0.9) 10%, rgba(252, 249, 248, 0.4) 30%, rgba(252, 249, 248, 0) 100%)",
-            }}
+            style={{ background: BANNER_STYLES.overlay }}
           />
         </div>
-        <div className="relative w-full max-w-[1280px] mx-auto px-6">
-          <div className="max-w-xl">
+        <div className={`relative ${BANNER_STYLES.container}`}>
+          <div className="max-w-xl space-y-6">
             <span
-              className="font-['DM_Sans'] text-[14px] leading-[20px] tracking-[0.05em] font-semibold px-3 py-1 rounded-full mb-6 inline-block"
-              style={{ color: design.accent, backgroundColor: `${design.accent}22` }}
+              className={`${BANNER_STYLES.eyebrow} hero-enter`}
+              style={{ color: design.accent, backgroundColor: `${design.accent}22`, animationDelay: "60ms" }}
             >
               {shopHero.eyebrow}
             </span>
-            <h1 className="font-['EB_Garamond'] text-[64px] leading-[72px] tracking-tight text-[#1c1b1b] mb-6 italic">
+            <h1 className={`${BANNER_STYLES.title} hero-enter`} style={{ animationDelay: "160ms" }}>
               {shopHero.title}
             </h1>
-            <p className="font-['DM_Sans'] text-[18px] leading-[28px] text-[#5a3f47] mb-10 leading-relaxed">
+            <p className={`${BANNER_STYLES.description} hero-enter`} style={{ animationDelay: "260ms" }}>
               {shopHero.description}
             </p>
-            <div className="flex gap-4">
-              <a
+            <div className={`${BANNER_STYLES.buttonGroup} hero-enter pt-2`} style={{ animationDelay: "360ms" }}>
+              <Link
                 href="/shop"
-                className="inline-flex items-center px-8 py-4 text-white rounded-full font-['DM_Sans'] font-semibold hover:scale-105 transition-transform duration-300"
-                style={{ backgroundColor: design.accent }}
+                className={BANNER_STYLES.buttonPrimary}
+                style={{ backgroundColor: design.primary }}
               >
                 {shopHero.primaryCta}
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/about"
-                className="inline-flex items-center px-8 py-4 rounded-full font-['DM_Sans'] font-semibold transition-colors border"
+                className={BANNER_STYLES.buttonSecondary}
                 style={{ borderColor: design.primary, color: design.primary }}
               >
                 {shopHero.secondaryCta}
-              </a>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Quick Items List */}
-      <div className="max-w-[1280px] mx-auto px-6 mb-12">
-        <div className="flex items-center gap-4 overflow-x-auto pb-4 scrollbar-hide">
-          {products.slice(0, 8).map((product) => (
-            <Link
-              key={product.id}
-              href={`/shop/${product.id}`}
-              className="flex-shrink-0 w-48 bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all border border-pink-100 group"
-            >
-              <div className="relative h-32 mb-3 overflow-hidden rounded-xl">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                {product.badge && (
-                  <span className="absolute top-2 left-2 bg-pink-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                    {product.badge}
-                  </span>
-                )}
-              </div>
-              <h4 className="font-semibold text-sm text-gray-800 mb-1 truncate">{product.name}</h4>
-              <p className="text-lg font-bold text-pink-600">${product.price.toFixed(2)}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-[1280px] mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 pb-[120px]">
-        <aside className="md:col-span-3 space-y-10">
-          <div>
-            <h3 className="font-['EB_Garamond'] text-[24px] leading-[32px] font-medium text-[#1c1b1b] mb-6">
+      <div className="max-w-[1280px] mx-auto px-6 grid grid-cols-1 md:grid-cols-12 items-start gap-10 pb-24">
+        <aside className="md:col-span-3 md:sticky md:top-28 flex flex-col gap-6">
+          <div className="rounded-2xl bg-white border border-[#f0e2e8] p-6 space-y-7">
+            <h3 className="font-eb-garamond italic text-[26px] leading-[32px] text-[#1c1b1b] pb-3 border-b border-[#f1e4e9]">
               Filter By
             </h3>
-            <div className="space-y-8 xl:space-y-16">
-              <div className="flex flex-col gap-4">
-                <span className="font-['DM_Sans'] text-[#1c1b1b] uppercase tracking-widest text-[11px] font-semibold">
+            <div className="flex flex-col gap-7">
+              <div className="flex flex-col gap-3">
+                <span className="font-dm-sans text-[#8e6f77] uppercase tracking-[0.16em] text-[10px] font-semibold">
                   Flower Name
                 </span>
                 <input
@@ -149,108 +166,112 @@ export default function ShopClient() {
                     setFlowerName(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Search by name..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#e2bdc7] bg-white text-sm text-[#1c1b1b] placeholder-[#8e6f77] focus:outline-none focus:border-[#b90064] focus:ring-1 focus:ring-[#b90064] transition-colors"
+                  placeholder="Search bouquets…"
+                  className="w-full px-4 py-2.5 rounded-full border border-[#e8d5dd] bg-[#fcf9f8] text-sm text-[#1c1b1b] placeholder-[#9b848b] focus:outline-none focus:border-[#b90064] focus:bg-white transition-colors"
                 />
               </div>
 
-              <div className="flex flex-col gap-4">
-                <span className="font-['DM_Sans'] text-[#1c1b1b] uppercase tracking-widest text-[11px] font-semibold">
+              <div className="flex flex-col gap-3">
+                <span className="font-dm-sans text-[#8e6f77] uppercase tracking-[0.16em] text-[10px] font-semibold">
                   Flower Type
                 </span>
-                <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
                   {flowerTypes.map((type) => (
-                    <label key={type} className="flex items-center gap-3 cursor-pointer group">
+                    <label key={type} className="flex items-center gap-3 cursor-pointer group text-sm">
                       <input
                         type="checkbox"
                         checked={selectedFlowerTypes.includes(type)}
                         onChange={() => handleFlowerTypeToggle(type)}
-                        className="w-5 h-5 rounded border-[#e2bdc7] text-[#b90064] focus:ring-[#b90064]"
+                        className="w-4 h-4 rounded border-[#e2bdc7] accent-[#b90064] focus:ring-[#b90064]"
                       />
-                      <span className="text-[#5a3f47] group-hover:text-[#b90064] transition-colors">{type}</span>
+                      <span className="font-dm-sans text-[#5a3f47] group-hover:text-[#1c1b1b] transition-colors">{type}</span>
                     </label>
                   ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                <span className="font-['DM_Sans'] text-[#1c1b1b] uppercase tracking-widest text-[11px] font-semibold">
-                  Price Range
-                </span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    value={minPrice}
-                    onChange={(e) => {
-                      setMinPrice(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    placeholder="Min"
-                    className="w-full px-3 py-2 rounded-xl border border-[#e2bdc7] bg-white text-sm text-[#1c1b1b] placeholder-[#8e6f77] focus:outline-none focus:border-[#b90064] focus:ring-1 focus:ring-[#b90064] transition-colors"
-                  />
-                  <span className="text-[#8e6f77] text-sm">-</span>
-                  <input
-                    type="number"
-                    value={maxPrice}
-                    onChange={(e) => {
-                      setMaxPrice(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    placeholder="Max"
-                    className="w-full px-3 py-2 rounded-xl border border-[#e2bdc7] bg-white text-sm text-[#1c1b1b] placeholder-[#8e6f77] focus:outline-none focus:border-[#b90064] focus:ring-1 focus:ring-[#b90064] transition-colors"
-                  />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="p-8 rounded-xl space-y-4" style={{ backgroundColor: `${design.accent}22` }}>
-            <span className="text-3xl" style={{ color: design.primary }}>
+          <div className="p-7 rounded-2xl border border-[#ebd7df] bg-[#f8eff3] space-y-3">
+            <span className="text-2xl block" aria-hidden>
               🌿
             </span>
-            <h4 className="font-['EB_Garamond'] text-[24px] leading-[32px] font-medium text-[#3e001e]">
+            <h4 className="font-eb-garamond italic text-[24px] leading-[30px] text-[#1c1b1b]">
               {shopSidebar.careTitle}
             </h4>
-            <p className="text-sm text-[#8e004b] leading-relaxed">{shopSidebar.careBody}</p>
-            <a
-              className="inline-block font-['DM_Sans'] font-semibold border-b"
-              style={{ color: design.primary, borderColor: design.primary }}
-              href="#"
-            >
-              {shopSidebar.readMoreLabel}
-            </a>
+            <p className="font-dm-sans text-sm text-[#5a3f47] leading-relaxed">{shopSidebar.careBody}</p>
+            {shopSidebar.readMoreLabel && (
+              <Link
+                className="inline-block font-dm-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#b90064] border-b border-[#b90064]/50 pb-0.5 hover:border-[#b90064]"
+                href="/about"
+              >
+                {shopSidebar.readMoreLabel}
+              </Link>
+            )}
           </div>
         </aside>
 
-        <div className="md:col-span-9 space-y-8">
+        <div className="md:col-span-9 flex flex-col gap-8 h-full">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-[#e5e2e1] pb-8 gap-4">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#b90064] mb-1">Curation</p>
               <h2 className="font-eb-garamond text-3xl text-gray-900">
-                <span className="font-bold">{sortedProducts.length}</span> <span className="italic">Exquisite</span> Arrangements
+                {loading ? (
+                  <span className="inline-flex items-center gap-2 italic text-[#8e6f77]">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#e2bdc7] border-t-[#b90064]" />
+                    Loading arrangements…
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-bold">{totalCount}</span> <span className="italic">Exquisite</span> Arrangements
+                  </>
+                )}
               </h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-[#5a3f47]">Sort by:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => {
+                  setSortBy(e.target.value as SortKey);
+                  setCurrentPage(1);
+                }}
                 className="bg-transparent border-none focus:ring-0 text-sm font-semibold text-[#1c1b1b] cursor-pointer"
               >
                 <option value="featured">Featured</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="rating">Rating</option>
                 <option value="newest">Newest</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="name">Name (A–Z)</option>
               </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7" aria-busy="true" aria-label="Loading products">
+              {Array.from({ length: itemsPerPage }).map((_, i) => (
+                <div
+                  key={i}
+                  className="bg-white rounded-2xl overflow-hidden border border-[#f0e2e8] animate-pulse flex flex-col"
+                >
+                  <div className="aspect-[4/3] bg-[#f8eff3]" />
+                  <div className="p-4 sm:p-5 space-y-2.5 flex-1 flex flex-col">
+                    <div className="h-2.5 w-16 rounded bg-[#f1e1e8]" />
+                    <div className="h-6 w-3/4 rounded bg-[#efe5e9]" />
+                    <div className="h-10 w-full rounded-full bg-[#f8eff3] mt-auto" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+              {displayedProducts.map((product, i) => (
+                <Reveal key={product.id} delay={(i % 3) * 80} className="h-full">
+                  <ProductCard product={product} showPrice={false} />
+                </Reveal>
+              ))}
+            </div>
+          )}
 
           {totalPages > 1 && (
             <div className="flex justify-center items-center gap-4 pt-12">
@@ -296,17 +317,24 @@ export default function ShopClient() {
             </div>
           )}
 
-          {sortedProducts.length === 0 && (
-            <div className="text-center py-16">
-              <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-[#eadce1] flex items-center justify-center">
-                <span className="text-4xl">🔍</span>
+          {displayedProducts.length === 0 && !loading && (
+            <div className="rounded-2xl border border-dashed border-[#e5cfd8] bg-white text-center py-16 px-6">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#f8eff3] flex items-center justify-center">
+                <span className="text-3xl">🌸</span>
               </div>
-              <h3 className="font-['EB_Garamond'] text-[24px] leading-[32px] font-medium text-[#1c1b1b] mb-2">
-                No products found
+              <h3 className="font-eb-garamond italic text-[28px] leading-[34px] text-[#1c1b1b] mb-2">
+                {flowerTypes.length === 0 && totalCount === 0 ? "No bouquets yet" : "No products found"}
               </h3>
-              <p className="font-['DM_Sans'] text-[#665c60]">
-                Try adjusting your filters to find what you&apos;re looking for.
+              <p className="font-dm-sans text-sm text-[#8e6f77] mb-6">
+                {flowerTypes.length === 0 && totalCount === 0
+                  ? "Add your first flower bouquet from the admin panel."
+                  : "Try adjusting your search or flower type filters."}
               </p>
+              {flowerTypes.length === 0 && totalCount === 0 && (
+                <Link href="/admin?section=products" className={BANNER_STYLES.buttonPrimary}>
+                  Add Bouquet in Admin
+                </Link>
+              )}
             </div>
           )}
         </div>

@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -12,6 +13,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { uploadApi, type UploadResponse } from "../../lib/api";
 
 /* ─── Icons ──────────────────────────────────────────────────────────────── */
 
@@ -204,9 +206,37 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
   );
 }
 
-export function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function ImageField({
+  label,
+  value,
+  onChange,
+  onUploaded,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  onUploaded?: (res: UploadResponse) => void;
+}) {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const broken = brokenSrc === value;
+
+  const handleFile = async (file: File) => {
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const res = await uploadApi.uploadImage(file);
+      onChange(res.url);
+      onUploaded?.(res);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <Field label={label}>
       <div className="flex gap-3">
@@ -218,10 +248,36 @@ export function ImageField({ label, value, onChange }: { label: string; value: s
             <Icon name="image" className="w-6 h-6" />
           )}
         </div>
-        <div className="flex-1 space-y-1">
-          <Input value={value} placeholder="https://…" onChange={(e) => onChange(e.target.value)} />
-          <p className={`text-xs ${broken ? "text-rose-500" : "text-stone-400"}`}>
-            {broken ? "This image could not be loaded." : "Paste an image URL."}
+        <div className="flex-1 space-y-1.5">
+          <div className="flex gap-2">
+            <Input value={value} placeholder="https://…" onChange={(e) => onChange(e.target.value)} className="flex-1" />
+            <Button
+              size="md"
+              icon="upload"
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+              className="shrink-0"
+            >
+              {uploading ? "Uploading…" : "Upload"}
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleFile(file);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          <p className={`text-xs ${uploadError || broken ? "text-rose-500" : "text-stone-400"}`}>
+            {uploadError
+              ? uploadError
+              : broken
+                ? "This image could not be loaded."
+                : "Upload to Cloudinary (max 5 MB) or paste an image URL."}
           </p>
         </div>
       </div>

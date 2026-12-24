@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Reveal from "../components/Reveal";
+import { BANNER_STYLES } from "../lib/bannerStyles";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
 export default function Newsletter() {
@@ -19,31 +21,36 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-r from-pink-100 via-rose-100 to-fuchsia-100">
-      <div className="max-w-2xl mx-auto text-center px-4 sm:px-6">
-        <span className="text-3xl sm:text-4xl block mb-4">{newsletter.emoji}</span>
-        <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3">{newsletter.title}</h2>
-        <p className="text-gray-500 mb-6 sm:mb-8 px-2 sm:px-0">{newsletter.description}</p>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="your@email.com"
-            className="flex-1 px-5 py-3.5 rounded-full border border-pink-200 bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all"
-            required
-          />
-          <button
-            type="submit"
-            className={`font-bold px-7 py-3.5 rounded-full text-sm transition-all duration-200 whitespace-nowrap active:scale-95 ${
-              subscribed ? "bg-green-500 text-white" : "text-white hover:brightness-110"
-            }`}
-            style={!subscribed ? { backgroundColor: design.primary } : undefined}
-          >
-            {subscribed ? "Subscribed! 🎉" : newsletter.buttonLabel}
-          </button>
-        </form>
-        <p className="text-xs text-gray-400 mt-4">{newsletter.footnote}</p>
+    <section className="relative py-20 bg-[#f8eff3] border-t border-[#eedde4] overflow-hidden">
+      <div className="drift-slow pointer-events-none absolute -right-16 -bottom-16 h-64 w-64 rounded-full bg-white/50 blur-3xl" aria-hidden />
+      <div className="relative max-w-2xl mx-auto text-center px-6">
+        <Reveal variant="scale">
+          <div className="rounded-3xl bg-white/85 backdrop-blur-sm border border-[#eedde4] px-6 py-12 sm:px-12 ambient-shadow">
+            <span className="floating-card inline-block text-2xl mb-3" aria-hidden>
+              {newsletter.emoji}
+            </span>
+            <h2 className={`${BANNER_STYLES.sectionTitle} mb-3`}>{newsletter.title}</h2>
+            <p className={`${BANNER_STYLES.description} max-w-md mx-auto mb-8`}>{newsletter.description}</p>
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="flex-1 px-5 py-3.5 rounded-full border border-[#e5cfd8] bg-white text-[#1c1b1b] placeholder-[#9b848b] text-sm focus:outline-none focus:border-[var(--site-primary,#db2777)] transition-colors"
+                required
+              />
+              <button
+                type="submit"
+                className="btn-sheen font-dm-sans font-semibold px-7 py-3.5 rounded-full text-sm text-white transition-all duration-300 whitespace-nowrap hover:-translate-y-0.5 hover:brightness-110 active:scale-95"
+                style={{ backgroundColor: design.primary }}
+              >
+                {subscribed ? "Subscribed ✓" : newsletter.buttonLabel}
+              </button>
+            </form>
+            <p className="font-dm-sans text-xs text-[#8e6f77] mt-4">{newsletter.footnote}</p>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -5,9 +5,6 @@ import type {
   Product,
   Testimonial,
 } from "../data/siteData";
-import { FEATURED_PRODUCTS, HERO, OCCASIONS, TESTIMONIALS, WHY_FEATURES } from "../data/siteData";
-
-export const SITE_CONFIG_STORAGE_KEY = "florenza-site-config-v1";
 
 export interface SiteDesign {
   pageBackground: string;
@@ -41,6 +38,36 @@ export interface HomeHeroConfig {
   freeDeliverySubtitle: string;
   ratingLine: string;
   reviewsLine: string;
+}
+
+export interface AtelierStoryHighlight {
+  value: string;
+  label: string;
+}
+
+export interface AtelierStoryStep {
+  step: string;
+  title: string;
+  desc: string;
+}
+
+export interface AtelierStoryConfig {
+  eyebrow: string;
+  titleBefore: string;
+  titleItalic: string;
+  titleAfter: string;
+  paragraph1: string;
+  paragraph2: string;
+  image: string;
+  imageAlt: string;
+  badgeValue: string;
+  badgeLabel: string;
+  primaryCtaLabel: string;
+  primaryCtaHref: string;
+  secondaryCtaLabel: string;
+  secondaryCtaHref: string;
+  highlights: AtelierStoryHighlight[];
+  steps: AtelierStoryStep[];
 }
 
 export interface ShopHeroConfig {
@@ -88,6 +115,20 @@ export interface TestimonialsSectionConfig {
   title: string;
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface FaqSectionConfig {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  imageAlt: string;
+  items: FaqItem[];
+}
+
 export interface NewsletterSectionConfig {
   emoji: string;
   title: string;
@@ -96,10 +137,16 @@ export interface NewsletterSectionConfig {
   footnote: string;
 }
 
+export interface FooterLegalLink {
+  label: string;
+  href: string;
+}
+
 export interface SiteFooterConfig {
   tagline: string;
   newsletterEyebrow: string;
   copyrightLine: string;
+  legalLinks: FooterLegalLink[];
 }
 
 export interface CartConfig {
@@ -122,15 +169,90 @@ export interface SitePricing {
   multiplyFromStoredPrice: number;
 }
 
+export interface AboutValueItem {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+export interface AboutTeamMember {
+  name: string;
+  role: string;
+  quote: string;
+  img: string;
+  alt: string;
+}
+
+export interface AboutHighlight {
+  value: string;
+  label: string;
+}
+
 export interface AboutConfig {
+  heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
   heroImage: string;
+  stats: { end: number; suffix: string; label: string }[];
+  missionEyebrow: string;
+  missionTitleBefore: string;
+  missionTitleItalic: string;
+  missionTitleAfter: string;
+  missionP1: string;
+  missionP2: string;
+  missionSignature: string;
+  missionImage: string;
+  missionBadgeTitle: string;
+  missionBadgeSubtitle: string;
+  rootsEyebrow: string;
   rootsTitle: string;
   rootsP1: string;
   rootsP2: string;
   rootsImage: string;
-  stats: { end: number; suffix: string; label: string }[];
+  rootsHighlights: AboutHighlight[];
+  valuesEyebrow: string;
+  valuesTitle: string;
+  values: AboutValueItem[];
+  farmEyebrow: string;
+  farmTitle: string;
+  farmDescription: string;
+  farmImage: string;
+  teamEyebrow: string;
+  teamTitle: string;
+  team: AboutTeamMember[];
+  ctaEyebrow: string;
+  ctaTitle: string;
+  ctaDescription: string;
+  ctaButtonLabel: string;
+  ctaSuccessMessage: string;
+}
+
+export interface ContactHour {
+  day: string;
+  time: string;
+}
+
+export interface ContactConfig {
+  eyebrow: string;
+  title: string;
+  description: string;
+  heroImage: string;
+  heroImageAlt: string;
+  formTitle: string;
+  submitLabel: string;
+  sidebarTitle: string;
+  addressLabel: string;
+  addressLine1: string;
+  addressLine2: string;
+  phoneLabel: string;
+  phone: string;
+  hoursLabel: string;
+  hours: ContactHour[];
+  dispatchEyebrow: string;
+  dispatchNote: string;
+  footerCtaPrefix: string;
+  footerCtaLabel: string;
+  footerCtaHref: string;
 }
 
 export interface SiteConfig {
@@ -140,6 +262,7 @@ export interface SiteConfig {
   announcement: string;
   navLinks: NavLink[];
   homeHero: HomeHeroConfig;
+  atelierStory: AtelierStoryConfig;
   shopHero: ShopHeroConfig;
   shopSidebar: ShopSidebarConfig;
   homeFeatured: FeaturedSectionConfig;
@@ -150,6 +273,7 @@ export interface SiteConfig {
   trustBadges: TrustBadge[];
   testimonialsSection: TestimonialsSectionConfig;
   testimonials: Testimonial[];
+  faq: FaqSectionConfig;
   newsletter: NewsletterSectionConfig;
   footer: SiteFooterConfig;
   footerColumns: FooterColumnConfig[];
@@ -157,172 +281,196 @@ export interface SiteConfig {
   pricing: SitePricing;
   cart: CartConfig;
   about: AboutConfig;
+  contact: ContactConfig;
 }
 
-const DEFAULT_TRUST: TrustBadge[] = [
-  { icon: "🌸", label: "100% Fresh", desc: "Guaranteed" },
-  { icon: "🚚", label: "Free Delivery", desc: "Orders over $50" },
-  { icon: "💝", label: "Satisfaction", desc: "100% Guaranteed" },
-  { icon: "🔒", label: "Secure", desc: "Payment Protected" },
-];
-
-export function buildDefaultSiteConfig(): SiteConfig {
+/** Empty container hydrated exclusively from the backend API (no hardcoded storefront data). */
+export function createEmptySiteConfig(): SiteConfig {
   return {
     version: 1,
     design: {
-      pageBackground: "#fcf9f8",
-      heroBlush: "#FFF0F5",
-      primary: "#db2777",
-      accent: "#e6007e",
+      pageBackground: "",
+      heroBlush: "",
+      primary: "",
+      accent: "",
     },
     brand: {
-      logoEmoji: "🌸",
-      name: "Florenza",
-      tagline: "Bloom Studio",
+      logoEmoji: "",
+      name: "",
+      tagline: "",
     },
-    announcement:
-      "🌸 Free delivery on orders above ₹999 | Same-day delivery available 🌸",
-    navLinks: [
-      { label: "Home", href: "/" },
-      { label: "Shop", href: "/shop" },
-      { label: "About", href: "/about" },
-      { label: "Contact Us", href: "/contact" },
-    ] satisfies NavLink[],
+    announcement: "",
+    navLinks: [],
     homeHero: {
-      tagline: HERO.tagline,
-      headingLinePrefix: "Where Every",
-      headingItalicWord: "Petal",
-      headingLineMid: "Tells a",
-      headingHighlightWord: HERO.highlight,
-      subheading: HERO.subheading,
-      cta: HERO.cta,
-      ctaSecondary: HERO.ctaSecondary,
-      heroImage:
-        "https://lh3.googleusercontent.com/aida-public/AB6AXuDh7mgMvVqEAWg-8naS_5DtcU0MFoh2vjy75EkUtd-IOA3HnzQvQw3P6zjsO4RTZL-WSXCIWLvUQC5o_LxQ39eUt3vc6_0pg5QNivPW9FKncmw-NtwbjHJW32wAvy6NSLl3brO80vdFawNR6SkR3e4kXDjvQzg4EHJQrX2DkDD6aYCqbyM71HXuLk59A4YdyK4zhoOoXvx9EU3jn5LSvAlxnF1HYYTcIDzx12pUloCol53iceCVF5XfftGAAp2mqxUNw3T0qQF7n8LP",
-      trust1: "Same-day delivery",
-      trust2: "100% fresh guarantee",
-      trust3: "12,000+ happy customers",
-      floatingSpotlightName: "Rose Bliss",
-      floatingSpotlightPrice: "₹4,149",
-      freeDeliveryTitle: "Free Delivery",
-      freeDeliverySubtitle: "Above ₹999",
-      ratingLine: "4.9 Rating",
-      reviewsLine: "12k+ reviews",
+      tagline: "",
+      headingLinePrefix: "",
+      headingItalicWord: "",
+      headingLineMid: "",
+      headingHighlightWord: "",
+      subheading: "",
+      cta: "",
+      ctaSecondary: "",
+      heroImage: "",
+      trust1: "",
+      trust2: "",
+      trust3: "",
+      floatingSpotlightName: "",
+      floatingSpotlightPrice: "",
+      freeDeliveryTitle: "",
+      freeDeliverySubtitle: "",
+      ratingLine: "",
+      reviewsLine: "",
+    },
+    atelierStory: {
+      eyebrow: "",
+      titleBefore: "",
+      titleItalic: "",
+      titleAfter: "",
+      paragraph1: "",
+      paragraph2: "",
+      image: "",
+      imageAlt: "",
+      badgeValue: "",
+      badgeLabel: "",
+      primaryCtaLabel: "",
+      primaryCtaHref: "",
+      secondaryCtaLabel: "",
+      secondaryCtaHref: "",
+      highlights: [],
+      steps: [],
     },
     shopHero: {
-      image:
-        "https://lh3.googleusercontent.com/aida-public/AB6AXuAYrPmQvRqE6_wydYZmavpDyC_VneSkWymNkqCqAdSXM0Jpk1GpaQzxIdXT16JcBM32J5lOBD2al7BbLzbCZs7Wpb0MvIR_cASQW0_JDL_fe1XXhG6kyE03biuTtoeVgeUR3AVilZkk4xOoZgq4iOAMwS_HYMp7bKx9bXxR7OeWv-TbI_8nXm63MpEx8pJVe9J6jHrfDUBHY0VjfqBKwjk6A-py1Wh6or8bM1983X7jujgqTX3o7a_UoXJYmIUEKQj4kPNhruzUONBA",
-      eyebrow: "Curated for October",
-      title: "Seasonal Favorites",
-      description:
-        "Experience the ephemeral beauty of autumn blooms. Hand-picked narratives told through peonies, wild sprigs, and artisanal care.",
-      primaryCta: "Shop Collection",
-      secondaryCta: "Our Story",
+      image: "",
+      eyebrow: "",
+      title: "",
+      description: "",
+      primaryCta: "",
+      secondaryCta: "",
     },
     shopSidebar: {
-      careTitle: "Flower Care Tip",
-      careBody:
-        "Trim stems at a 45-degree angle every 2 days to maximize water absorption and extend the life of your narrative.",
-      readMoreLabel: "Read More",
+      careTitle: "",
+      careBody: "",
+      readMoreLabel: "",
     },
     homeFeatured: {
-      kicker: "Our Collection",
-      title: "Featured Bouquets",
-      viewAllLabel: "View All Products",
+      kicker: "",
+      title: "",
+      viewAllLabel: "",
     },
     occasionsSection: {
-      eyebrow: "Shop by Occasion",
-      titleBefore: "Find the",
-      titleEm: "Perfect",
-      titleAfter: "Bloom",
+      eyebrow: "",
+      titleBefore: "",
+      titleEm: "",
+      titleAfter: "",
     },
-    occasions: OCCASIONS.map((o) => ({ ...o })),
+    occasions: [],
     whySection: {
-      eyebrow: "Why Choose Us",
-      title: "The Florenza Difference",
-      subtitle:
-        "Every bouquet tells a story. Here's how we make yours unforgettable.",
+      eyebrow: "",
+      title: "",
+      subtitle: "",
     },
-    whyFeatures: WHY_FEATURES.map((f) => ({ ...f })),
-    trustBadges: DEFAULT_TRUST.map((t) => ({ ...t })),
+    whyFeatures: [],
+    trustBadges: [],
     testimonialsSection: {
-      eyebrow: "Customer Love",
-      title: "What Our Customers Say",
+      eyebrow: "",
+      title: "",
     },
-    testimonials: TESTIMONIALS.map((t) => ({ ...t })),
+    testimonials: [],
+    faq: {
+      eyebrow: "",
+      title: "",
+      subtitle: "",
+      image: "",
+      imageAlt: "",
+      items: [],
+    },
     newsletter: {
-      emoji: "💌",
-      title: "Get Blooming Deals",
-      description:
-        "Subscribe to our newsletter and get 15% off your first order, plus seasonal offers and floral inspiration.",
-      buttonLabel: "Subscribe 🌸",
-      footnote: "No spam ever. Unsubscribe anytime.",
+      emoji: "",
+      title: "",
+      description: "",
+      buttonLabel: "",
+      footnote: "",
     },
     footer: {
-      tagline:
-        "Crafting moments through the language of flowers since 2019. Hand-arranged, farm-fresh blooms delivered to your door.",
-      newsletterEyebrow: "💌 Get 15% off — Subscribe",
-      copyrightLine: "Made with 🌸 in India.",
+      tagline: "",
+      newsletterEyebrow: "",
+      copyrightLine: "",
+      legalLinks: [],
     },
-    footerColumns: [
-      {
-        title: "Shop",
-        links: [
-          { label: "Roses", href: "/shop" },
-          { label: "Mixed Bouquets", href: "/shop" },
-          { label: "Seasonal Blooms", href: "/shop" },
-          { label: "Premium Collection", href: "/shop" },
-          { label: "Sale & Offers", href: "/shop" },
-          { label: "Cart", href: "/cart" },
-        ],
-      },
-      {
-        title: "Company",
-        links: [
-          { label: "About Us", href: "/about" },
-          { label: "Blog & Inspiration", href: "/blog" },
-          { label: "Careers", href: "/careers" },
-          { label: "Press", href: "/press" },
-        ],
-      },
-      {
-        title: "Support",
-        links: [
-          { label: "Track My Order", href: "/track" },
-          { label: "FAQs", href: "/faq" },
-          { label: "Returns & Refunds", href: "/returns" },
-          { label: "Contact Us", href: "/contact" },
-          { label: "Admin Panel", href: "/admin", isAdmin: true },
-        ],
-      },
-    ],
-    products: FEATURED_PRODUCTS.map((p) => ({ ...p })),
+    footerColumns: [],
+    products: [],
     pricing: {
-      currencySymbol: "₹",
-      multiplyFromStoredPrice: 83,
+      currencySymbol: "",
+      multiplyFromStoredPrice: 1,
     },
     cart: {
-      title: "Your Shopping Bag",
-      emptyMessage: "Your bag is currently empty. Let's find some beautiful blooms!",
-      emptyCta: "Start Shopping",
-      subtotalLabel: "Subtotal",
-      shippingLabel: "Shipping",
-      taxLabel: "Estimated Tax",
-      checkoutButton: "Proceed to Checkout",
+      title: "",
+      emptyMessage: "",
+      emptyCta: "",
+      subtotalLabel: "",
+      shippingLabel: "",
+      taxLabel: "",
+      checkoutButton: "",
     },
     about: {
-      heroTitle: "Crafting narratives in every bloom",
-      heroSubtitle: "Where floral artistry meets personal storytelling.",
-      heroImage: "https://images.unsplash.com/photo-1455659817273-f96807779a8a?w=1600&q=85",
-      rootsTitle: "Our roots",
-      rootsP1: "Florenza began in a sun-drenched studio, born from the belief that a bouquet is more than an arrangement — it is a vessel for a personal narrative. We saw a world where flowers were treated as commodities, and chose to treat them as characters in a story.",
-      rootsP2: "We have grown from a local boutique to a trusted floral studio, but our heart remains in the soil. We curate blooms that speak of devotion, celebration, and the quiet moments in between.",
-      rootsImage: "https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=800&q=85",
-      stats: [
-        { end: 12, suffix: "+", label: "Years of artistry" },
-        { end: 8400, suffix: "+", label: "Bouquets crafted" },
-        { end: 34, suffix: "", label: "Grower partners" },
-      ],
+      heroEyebrow: "",
+      heroTitle: "",
+      heroSubtitle: "",
+      heroImage: "",
+      stats: [],
+      missionEyebrow: "",
+      missionTitleBefore: "",
+      missionTitleItalic: "",
+      missionTitleAfter: "",
+      missionP1: "",
+      missionP2: "",
+      missionSignature: "",
+      missionImage: "",
+      missionBadgeTitle: "",
+      missionBadgeSubtitle: "",
+      rootsEyebrow: "",
+      rootsTitle: "",
+      rootsP1: "",
+      rootsP2: "",
+      rootsImage: "",
+      rootsHighlights: [],
+      valuesEyebrow: "",
+      valuesTitle: "",
+      values: [],
+      farmEyebrow: "",
+      farmTitle: "",
+      farmDescription: "",
+      farmImage: "",
+      teamEyebrow: "",
+      teamTitle: "",
+      team: [],
+      ctaEyebrow: "",
+      ctaTitle: "",
+      ctaDescription: "",
+      ctaButtonLabel: "",
+      ctaSuccessMessage: "",
+    },
+    contact: {
+      eyebrow: "",
+      title: "",
+      description: "",
+      heroImage: "",
+      heroImageAlt: "",
+      formTitle: "",
+      submitLabel: "",
+      sidebarTitle: "",
+      addressLabel: "",
+      addressLine1: "",
+      addressLine2: "",
+      phoneLabel: "",
+      phone: "",
+      hoursLabel: "",
+      hours: [],
+      dispatchEyebrow: "",
+      dispatchNote: "",
+      footerCtaPrefix: "",
+      footerCtaLabel: "",
+      footerCtaHref: "",
     },
   };
 }
@@ -335,17 +483,44 @@ export function mergeSiteConfig(base: SiteConfig, patch: Partial<SiteConfig>): S
     design: { ...base.design, ...patch.design },
     brand: { ...base.brand, ...patch.brand },
     homeHero: { ...base.homeHero, ...patch.homeHero },
+    atelierStory: {
+      ...base.atelierStory,
+      ...patch.atelierStory,
+      highlights: patch.atelierStory?.highlights ?? base.atelierStory.highlights,
+      steps: patch.atelierStory?.steps ?? base.atelierStory.steps,
+    },
     shopHero: { ...base.shopHero, ...patch.shopHero },
     shopSidebar: { ...base.shopSidebar, ...patch.shopSidebar },
     homeFeatured: { ...base.homeFeatured, ...patch.homeFeatured },
     occasionsSection: { ...base.occasionsSection, ...patch.occasionsSection },
     whySection: { ...base.whySection, ...patch.whySection },
     testimonialsSection: { ...base.testimonialsSection, ...patch.testimonialsSection },
+    faq: {
+      ...base.faq,
+      ...patch.faq,
+      items: patch.faq?.items ?? base.faq.items,
+    },
     newsletter: { ...base.newsletter, ...patch.newsletter },
-    footer: { ...base.footer, ...patch.footer },
+    footer: {
+      ...base.footer,
+      ...patch.footer,
+      legalLinks: patch.footer?.legalLinks ?? base.footer.legalLinks,
+    },
     pricing: { ...base.pricing, ...patch.pricing },
     cart: { ...base.cart, ...patch.cart },
-    about: { ...base.about, ...patch.about },
+    about: {
+      ...base.about,
+      ...patch.about,
+      stats: patch.about?.stats ?? base.about.stats,
+      rootsHighlights: patch.about?.rootsHighlights ?? base.about.rootsHighlights,
+      values: patch.about?.values ?? base.about.values,
+      team: patch.about?.team ?? base.about.team,
+    },
+    contact: {
+      ...base.contact,
+      ...patch.contact,
+      hours: patch.contact?.hours ?? base.contact.hours,
+    },
     navLinks: patch.navLinks ?? base.navLinks,
     occasions: patch.occasions ?? base.occasions,
     whyFeatures: patch.whyFeatures ?? base.whyFeatures,

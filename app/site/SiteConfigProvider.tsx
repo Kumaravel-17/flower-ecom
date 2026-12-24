@@ -6,13 +6,18 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
+import ApiErrorFallback from "../components/ApiErrorFallback";
 import {
-  SITE_CONFIG_STORAGE_KEY,
-  buildDefaultSiteConfig,
+  apiProductToFrontend,
+  contentApi,
+  productsApi,
+  sectionsToConfigPatch,
+} from "../lib/api";
+import {
+  createEmptySiteConfig,
   mergeSiteConfig,
   type SiteConfig,
 } from "./siteConfig";
@@ -26,55 +31,62 @@ type SiteConfigContextValue = {
   resetToDefaults: () => void;
   exportJson: () => string;
   importJson: (json: string) => { ok: true } | { ok: false; error: string };
+  /** Refetch published content + live products strictly from backend API */
+  reloadFromApi: () => Promise<void>;
+  apiLoaded: boolean;
+  apiError: string | null;
+  publishedAt: string | null;
 };
 
 const SiteConfigContext = createContext<SiteConfigContextValue | null>(null);
 
-function parseStored(raw: string | null): SiteConfig | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<SiteConfig>;
-    return mergeSiteConfig(buildDefaultSiteConfig(), parsed);
-  } catch {
-    return null;
-  }
-}
-
 export function SiteConfigProvider({ children }: { children: ReactNode }) {
-  const defaults = useMemo(() => buildDefaultSiteConfig(), []);
-  const [config, setConfig] = useState<SiteConfig>(defaults);
-  const hydrated = useRef(false);
+  const empty = useMemo(() => createEmptySiteConfig(), []);
+  const [config, setConfig] = useState<SiteConfig>(empty);
+  const [apiLoaded, setApiLoaded] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [publishedAt, setPublishedAt] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fromStorage = parseStored(
-      typeof window !== "undefined" ? localStorage.getItem(SITE_CONFIG_STORAGE_KEY) : null
-    );
-    if (fromStorage) setConfig(fromStorage);
-    hydrated.current = true;
-  }, [defaults]);
+  const reloadFromApi = useCallback(async () => {
+    setApiLoaded(false);
+    setApiError(null);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !hydrated.current) return;
-    try {
-      localStorage.setItem(SITE_CONFIG_STORAGE_KEY, JSON.stringify(config));
-    } catch {
-      /* quota */
+    const [contentRes, productsRes] = await Promise.allSettled([
+      contentApi.getPublished(),
+      productsApi.list({ limit: 100 }),
+    ]);
+
+    if (contentRes.status === "rejected" || productsRes.status === "rejected") {
+      const reason =
+        contentRes.status === "rejected"
+          ? contentRes.reason
+          : productsRes.status === "rejected"
+            ? productsRes.reason
+            : null;
+      setApiError(
+        reason instanceof Error ? reason.message : "Could not reach the server. Please try again."
+      );
+      setApiLoaded(true);
+      return;
     }
-  }, [config]);
 
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== SITE_CONFIG_STORAGE_KEY) return;
-      const next = parseStored(e.newValue);
-      if (next) setConfig(next);
-      else setConfig(buildDefaultSiteConfig());
+    const patch: Partial<SiteConfig> = {
+      ...sectionsToConfigPatch(contentRes.value.data),
+      products: productsRes.value.data.map(apiProductToFrontend),
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    setPublishedAt(contentRes.value.publishedAt ?? null);
+    setConfig(mergeSiteConfig(createEmptySiteConfig(), patch));
+    setApiLoaded(true);
   }, []);
 
+  useEffect(() => {
+    queueMicrotask(() => {
+      void reloadFromApi();
+    });
+  }, [reloadFromApi]);
+
   const setFullConfig = useCallback((next: SiteConfig) => {
-    setConfig(mergeSiteConfig(buildDefaultSiteConfig(), next));
+    setConfig(mergeSiteConfig(createEmptySiteConfig(), next));
   }, []);
 
   const patchConfig = useCallback((partial: Partial<SiteConfig>) => {
@@ -82,14 +94,8 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetToDefaults = useCallback(() => {
-    const fresh = buildDefaultSiteConfig();
-    setConfig(fresh);
-    try {
-      localStorage.removeItem(SITE_CONFIG_STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+    void reloadFromApi();
+  }, [reloadFromApi]);
 
   const exportJson = useCallback(() => JSON.stringify(config, null, 2), [config]);
 
@@ -97,7 +103,7 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
     (json: string): { ok: true } | { ok: false; error: string } => {
       try {
         const parsed = JSON.parse(json) as Partial<SiteConfig>;
-        setConfig(mergeSiteConfig(buildDefaultSiteConfig(), parsed));
+        setConfig(mergeSiteConfig(createEmptySiteConfig(), parsed));
         return { ok: true };
       } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : "Invalid JSON" };
@@ -114,11 +120,35 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
       resetToDefaults,
       exportJson,
       importJson,
+      reloadFromApi,
+      apiLoaded,
+      apiError,
+      publishedAt,
     }),
-    [config, setFullConfig, patchConfig, resetToDefaults, exportJson, importJson]
+    [config, setFullConfig, patchConfig, resetToDefaults, exportJson, importJson, reloadFromApi, apiLoaded, apiError, publishedAt]
   );
 
-  return <SiteConfigContext.Provider value={value}>{children}</SiteConfigContext.Provider>;
+  return (
+    <SiteConfigContext.Provider value={value}>
+      {!apiLoaded ? (
+        <div
+          className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fcf9f8] px-6"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading"
+        >
+          <div className="relative flex h-14 w-14 items-center justify-center">
+            <div className="absolute inset-0 rounded-full border-4 border-pink-100 border-t-[#b90064] animate-spin" />
+          </div>
+          <p className="text-sm font-medium text-[#8e6f77]">Loading…</p>
+        </div>
+      ) : apiError ? (
+        <ApiErrorFallback message={apiError} onRetry={() => void reloadFromApi()} />
+      ) : (
+        children
+      )}
+    </SiteConfigContext.Provider>
+  );
 }
 
 export function useSiteConfig(): SiteConfigContextValue {
