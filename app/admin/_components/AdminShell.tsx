@@ -126,8 +126,8 @@ function Sidebar({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 px-5 py-5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pink-50 text-lg">
-          <BrandLogo brand={config.brand} />
+        <div className="flex h-10 w-auto shrink-0 items-center justify-center text-2xl">
+          <BrandLogo brand={config.brand} blend />
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-stone-900">{config.brand.name}</p>
@@ -235,8 +235,8 @@ function AdminAuthScreen({
     <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
       <Card className="w-full max-w-md p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pink-50 text-xl">
-            <BrandLogo brand={config.brand} />
+          <div className="flex h-10 w-auto shrink-0 items-center justify-center text-2xl">
+            <BrandLogo brand={config.brand} blend />
           </div>
           <div>
             <h1 className="text-lg font-semibold text-stone-900">{config.brand.name} Admin</h1>
@@ -362,8 +362,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 <Icon name="menu" />
               </button>
               {(config.brand.logoImage || config.brand.logoEmoji) && (
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md text-lg">
-                  <BrandLogo brand={config.brand} />
+                <span className="flex h-8 w-auto shrink-0 items-center justify-center text-xl">
+                  <BrandLogo brand={config.brand} blend />
                 </span>
               )}
               <span className="text-sm font-semibold">{config.brand.name} admin</span>

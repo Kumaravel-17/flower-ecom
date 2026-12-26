@@ -29,14 +29,14 @@ export default function PageLoader({
       aria-busy="true"
       aria-label={text}
     >
-      <div className="relative flex h-14 w-14 items-center justify-center">
+      <div className="relative flex h-16 w-16 items-center justify-center">
         <div className="absolute inset-0 rounded-full border-4 border-pink-100 border-t-[#b90064] animate-spin" />
         {hasBrandLogo && brand ? (
-          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-xl">
-            <BrandLogo brand={brand} />
+          <span className="flex h-10 w-auto items-center justify-center text-2xl">
+            <BrandLogo brand={brand} blend />
           </span>
         ) : (
-          <span className="text-xl" aria-hidden>
+          <span className="text-2xl" aria-hidden>
             🌸
           </span>
         )}

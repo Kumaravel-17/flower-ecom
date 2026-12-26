@@ -65,7 +65,7 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center gap-3 mb-6 w-fit group">
               {(brand.logoImage || brand.logoEmoji) && (
-                <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white/10 border border-white/15 text-xl transition-transform duration-300 group-hover:scale-105 select-none">
+                <span className="flex h-11 sm:h-12 w-auto shrink-0 items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 group-hover:scale-105 select-none">
                   <BrandLogo brand={brand} />
                 </span>
               )}

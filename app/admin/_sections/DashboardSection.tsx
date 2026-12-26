@@ -191,7 +191,7 @@ export default function DashboardSection() {
             <p className="text-sm font-medium text-white/75">{today}</p>
             <h1 className="mt-1 flex items-center gap-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
               {(config.brand.logoImage || config.brand.logoEmoji) && (
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/15 text-xl">
+                <span className="inline-flex h-10 w-auto shrink-0 items-center justify-center text-2xl">
                   <BrandLogo brand={config.brand} />
                 </span>
               )}

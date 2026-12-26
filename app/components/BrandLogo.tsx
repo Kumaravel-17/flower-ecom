@@ -4,10 +4,12 @@ import type { SiteBrand } from "../site/siteConfig";
 
 export default function BrandLogo({
   brand,
-  className = "h-full w-full object-cover",
+  className = "h-full w-auto object-contain",
+  blend = false,
 }: {
   brand: Pick<SiteBrand, "logoImage" | "logoEmoji" | "name">;
   className?: string;
+  blend?: boolean;
 }) {
   if (brand.logoImage) {
     return (
@@ -15,7 +17,7 @@ export default function BrandLogo({
       <img
         src={brand.logoImage}
         alt={brand.name || "Store logo"}
-        className={className}
+        className={`${className}${blend ? " mix-blend-multiply" : ""}`}
       />
     );
   }

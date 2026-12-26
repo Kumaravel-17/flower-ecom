@@ -62,14 +62,14 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[64px] py-2 sm:min-h-[72px] sm:py-0">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[64px] py-1.5 sm:min-h-[72px] sm:py-1.5">
             {/* Brand wordmark */}
             <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-initial group">
               {(brand.logoImage || brand.logoEmoji) && (
                 <span
-                  className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f9eff3] border border-[#ebd7df] text-lg sm:text-xl transition-transform duration-300 group-hover:scale-105 select-none"
+                  className="flex h-10 sm:h-12 w-auto shrink-0 items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 group-hover:scale-105 select-none"
                 >
-                  <BrandLogo brand={brand} />
+                  <BrandLogo brand={brand} blend />
                 </span>
               )}
               <div className="leading-none min-w-0">
