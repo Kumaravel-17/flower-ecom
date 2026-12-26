@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import PageLoader from "../../../components/PageLoader";
 import { useSiteConfig } from "../../../site/SiteConfigProvider";
 import { sectionHref } from "../../_components/AdminShell";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Icon, Input, Select, Textarea, useToast } from "../../_components/ui";
@@ -24,7 +25,7 @@ export default function OrderDetailsClient({ id }: { id: string }) {
   const form = draft ?? saved;
 
   if (!loaded) {
-    return <div className="py-20 text-center text-sm text-stone-500">Loading order…</div>;
+    return <PageLoader size="inline" label="Loading order…" />;
   }
 
   if (!saved || !form) {

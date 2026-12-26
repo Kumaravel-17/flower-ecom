@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import PageLoader from "../../components/PageLoader";
 import type { Product } from "../../data/siteData";
-import { apiProductToFrontend, productsApi, type ProductPayload } from "../../lib/api";
+import { apiProductToFrontend, contentApi, productsApi, sectionPayloadFromConfig, type ProductPayload } from "../../lib/api";
 import { useSiteConfig } from "../../site/SiteConfigProvider";
 import {
   Badge,
@@ -19,7 +20,7 @@ import {
   Select,
   useToast,
 } from "../_components/ui";
-import { LOW_STOCK, formatMoney, stockState } from "../_lib/store";
+import { formatMoney } from "../_lib/store";
 
 type ProductDraft = {
   id: string | null;
@@ -30,7 +31,6 @@ type ProductDraft = {
   badge: string;
   price: string;
   originalPrice: string;
-  stock: string;
   sold: string;
   rating: string;
   reviews: string;
@@ -73,7 +73,6 @@ function ProductModal({
       image: form.image.trim(),
       imagePublicId: form.imagePublicId || "",
       badge: form.badge.trim(),
-      stock: Math.max(0, Math.floor(num(form.stock) || 0)),
       sold: Math.max(0, Math.floor(num(form.sold) || 0)),
       rating: Math.min(5, Math.max(0, num(form.rating) || 0)),
       reviews: Math.max(0, Math.floor(num(form.reviews) || 0)),
@@ -143,10 +142,7 @@ function ProductModal({
             <Input type="number" min={0} value={form.originalPrice} onChange={(e) => set({ originalPrice: e.target.value })} />
           </Field>
         </div>
-        <div className="grid gap-3 sm:grid-cols-4">
-          <Field label="In stock">
-            <Input type="number" min={0} value={form.stock} onChange={(e) => set({ stock: e.target.value })} />
-          </Field>
+        <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Sold">
             <Input type="number" min={0} value={form.sold} onChange={(e) => set({ sold: e.target.value })} />
           </Field>
@@ -184,14 +180,15 @@ function ProductModal({
 }
 
 export default function ProductsSection() {
-  const { config, reloadFromApi } = useSiteConfig();
+  const { config, patchConfig, reloadFromApi } = useSiteConfig();
   const toast = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const [stockFilter, setStockFilter] = useState<"all" | "low" | "out" | "hidden">("all");
+  const [visibilityFilter, setVisibilityFilter] = useState<"all" | "hidden" | "pinned">("all");
+  const [togglingPrice, setTogglingPrice] = useState(false);
   const [editing, setEditing] = useState<ProductDraft | null>(null);
   const sym = config.pricing.currencySymbol;
 
@@ -238,13 +235,11 @@ export default function ProductsSection() {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
       if (category !== "All" && p.category !== category) return false;
-      const s = p.stock ?? 0;
-      if (stockFilter === "low" && !(s > 0 && s <= LOW_STOCK)) return false;
-      if (stockFilter === "out" && s > 0) return false;
-      if (stockFilter === "hidden" && p.active !== false) return false;
+      if (visibilityFilter === "hidden" && p.active !== false) return false;
+      if (visibilityFilter === "pinned" && !p.featured) return false;
       return !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
     });
-  }, [products, query, category, stockFilter]);
+  }, [products, query, category, visibilityFilter]);
 
   const openNew = () =>
     setEditing({
@@ -256,7 +251,6 @@ export default function ProductsSection() {
       badge: "",
       price: "",
       originalPrice: "",
-      stock: "20",
       sold: "0",
       rating: "4.8",
       reviews: "0",
@@ -274,7 +268,6 @@ export default function ProductsSection() {
       badge: p.badge ?? "",
       price: String(p.price),
       originalPrice: p.originalPrice ? String(p.originalPrice) : "",
-      stock: String(p.stock ?? 0),
       sold: String(p.sold ?? 0),
       rating: String(p.rating ?? 4.8),
       reviews: String(p.reviews ?? 0),
@@ -305,13 +298,23 @@ export default function ProductsSection() {
     }
   };
 
-  const adjustStock = async (p: Product, delta: number) => {
-    const nextStock = Math.max(0, (p.stock ?? 0) + delta);
+  const toggleShowPrice = async () => {
+    const nextValue = config.pricing.showPrice === false;
+    const nextConfig = {
+      ...config,
+      pricing: { ...config.pricing, showPrice: nextValue },
+    };
+    setTogglingPrice(true);
     try {
-      await productsApi.update(String(p.id), { stock: nextStock });
-      setProducts((list) => list.map((x) => (x.id === p.id ? { ...x, stock: nextStock } : x)));
+      patchConfig({ pricing: nextConfig.pricing });
+      await contentApi.updateSection("brand", sectionPayloadFromConfig("brand", nextConfig));
+      await contentApi.publish();
+      toast(nextValue ? "Prices shown on storefront" : "Prices hidden on storefront");
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Could not update stock", "error");
+      patchConfig({ pricing: config.pricing });
+      toast(err instanceof Error ? err.message : "Could not update price visibility", "error");
+    } finally {
+      setTogglingPrice(false);
     }
   };
 
@@ -350,7 +353,17 @@ export default function ProductsSection() {
       <Card>
         <div className="flex flex-col gap-3 border-b border-stone-100 p-4 md:flex-row md:items-center">
           <SearchInput value={query} onChange={setQuery} placeholder="Search products…" className="md:flex-1" />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 text-xs font-medium text-stone-700 hover:bg-stone-100">
+              <input
+                type="checkbox"
+                checked={config.pricing.showPrice !== false}
+                disabled={togglingPrice}
+                onChange={() => void toggleShowPrice()}
+                className="h-3.5 w-3.5 rounded border-stone-300 text-[#b90064] focus:ring-[#b90064]"
+              />
+              Show prices
+            </label>
             <Select value={category} onChange={(e) => setCategory(e.target.value)} className="md:w-44" aria-label="Category">
               <option value="All">All categories</option>
               {categories.map((c) => (
@@ -358,21 +371,20 @@ export default function ProductsSection() {
               ))}
             </Select>
             <Select
-              value={stockFilter}
-              onChange={(e) => setStockFilter(e.target.value as typeof stockFilter)}
+              value={visibilityFilter}
+              onChange={(e) => setVisibilityFilter(e.target.value as typeof visibilityFilter)}
               className="md:w-40"
               aria-label="Filter"
             >
               <option value="all">All products</option>
-              <option value="low">Low stock</option>
-              <option value="out">Out of stock</option>
+              <option value="pinned">Pinned only</option>
               <option value="hidden">Hidden only</option>
             </Select>
           </div>
         </div>
 
         {loading ? (
-          <div className="px-6 py-12 text-center text-sm text-stone-500">Loading products…</div>
+          <PageLoader size="inline" label="Loading products…" />
         ) : visible.length === 0 ? (
           <EmptyState
             icon="products"
@@ -388,15 +400,12 @@ export default function ProductsSection() {
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="hidden px-4 py-3 font-medium sm:table-cell">Type</th>
                   <th className="px-4 py-3 text-right font-medium">Price</th>
-                  <th className="px-4 py-3 font-medium">Stock</th>
                   <th className="hidden px-4 py-3 font-medium md:table-cell">Visibility</th>
                   <th className="w-32 px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {visible.map((p) => {
-                  const s = stockState(p.stock);
-                  return (
+                {visible.map((p) => (
                     <tr key={p.id} className={`hover:bg-stone-50/70 ${p.active === false ? "opacity-60" : ""}`}>
                       <td className="px-4 py-3">
                         <button type="button" onClick={() => openEdit(p)} className="flex items-center gap-3 text-left">
@@ -428,18 +437,6 @@ export default function ProductsSection() {
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1">
-                          <IconButton icon="arrowDown" label="Decrease stock" onClick={() => void adjustStock(p, -1)} disabled={(p.stock ?? 0) <= 0} />
-                          <span className="w-8 text-center font-semibold tabular-nums">{p.stock ?? 0}</span>
-                          <IconButton icon="arrowUp" label="Increase stock" onClick={() => void adjustStock(p, 1)} />
-                          <span className="ml-1 hidden lg:inline">
-                            <Badge tone={s.tone} dot>
-                              {s.label}
-                            </Badge>
-                          </span>
-                        </div>
-                      </td>
                       <td className="hidden px-4 py-3 md:table-cell">
                         <Badge tone={p.active === false ? "neutral" : "green"}>
                           {p.active === false ? "Hidden" : "Live"}
@@ -467,14 +464,13 @@ export default function ProductsSection() {
                         </div>
                       </td>
                     </tr>
-                  );
-                })}
+                ))}
               </tbody>
             </table>
           </div>
         )}
         <div className="border-t border-stone-100 px-4 py-3 text-xs text-stone-500">
-          Showing {visible.length} of {products.length} products · Low stock means {LOW_STOCK} or fewer
+          Showing {visible.length} of {products.length} products
         </div>
       </Card>
 

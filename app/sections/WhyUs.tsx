@@ -9,7 +9,7 @@ export default function WhyUs() {
   const { whySection, whyFeatures, trustBadges } = config;
 
   return (
-    <section className="py-24 bg-[#f8eff3] border-y border-[#eedde4] overflow-hidden">
+    <section className="py-16 sm:py-24 bg-[#f8eff3] border-y border-[#eedde4] overflow-hidden">
       <div className={BANNER_STYLES.container}>
         <Reveal className="text-center mb-16 space-y-3">
           <span className={BANNER_STYLES.sectionEyebrow}>{whySection.eyebrow}</span>
@@ -20,8 +20,8 @@ export default function WhyUs() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
           {whyFeatures.map((feat, i) => (
             <Reveal key={feat.title} delay={i * 90} variant={i % 2 === 0 ? "left" : "right"}>
-              <div className="group h-full bg-white rounded-2xl p-8 sm:p-9 border border-[#f0e2e8] transition-all duration-500 hover:-translate-y-1 hover:border-[#dfb8c8] hover:shadow-[0_22px_44px_-24px_rgba(105,36,67,0.22)]">
-                <div className="flex items-start gap-5">
+              <div className="group h-full bg-white rounded-2xl p-6 sm:p-9 border border-[#f0e2e8] transition-all duration-500 hover:-translate-y-1 hover:border-[#dfb8c8] hover:shadow-[0_22px_44px_-24px_rgba(105,36,67,0.22)]">
+                <div className="flex items-start gap-4 sm:gap-5">
                   <div
                     className="w-14 h-14 rounded-full bg-[#f9eff3] border border-[#f0e0e7] flex items-center justify-center shrink-0 text-2xl transition-all duration-500 group-hover:scale-110 group-hover:rotate-6"
                     aria-hidden
@@ -44,7 +44,7 @@ export default function WhyUs() {
 
         {/* Hairline trust strip */}
         <Reveal variant="scale" delay={120}>
-          <div className="rounded-2xl bg-white border border-[#f0e2e8] px-6 py-9 sm:px-10">
+          <div className="rounded-2xl bg-white border border-[#f0e2e8] px-4 py-7 sm:px-10 sm:py-9">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:divide-x md:divide-[#f0e2e8]">
               {trustBadges.map((badge, i) => (
                 <div key={i} className="group flex flex-col items-center px-2">

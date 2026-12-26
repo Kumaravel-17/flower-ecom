@@ -24,7 +24,7 @@ export default function AtelierStory() {
   if (!hasStory) return null;
 
   return (
-    <section className="py-20 sm:py-24 bg-white border-y border-[#f0e2e8]">
+    <section className="py-14 sm:py-24 bg-white border-y border-[#f0e2e8]">
       <div className={BANNER_STYLES.container}>
         {/* Top split: editorial photo + rich story */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -62,7 +62,7 @@ export default function AtelierStory() {
               </span>
             )}
 
-            <h2 className="font-eb-garamond text-[36px] leading-[42px] sm:text-[46px] sm:leading-[52px] tracking-tight text-[#1c1b1b]">
+            <h2 className="font-eb-garamond text-[30px] leading-[36px] sm:text-[46px] sm:leading-[52px] tracking-tight text-[#1c1b1b]">
               {story.titleBefore}{" "}
               {story.titleItalic && (
                 <span className="italic text-[var(--site-primary,#db2777)]">{story.titleItalic}</span>

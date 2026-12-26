@@ -168,9 +168,8 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
               <Select value={pick} onChange={(e) => setPick(e.target.value)}>
                 <option value="">Choose a product…</option>
                 {config.products.map((p) => (
-                  <option key={p.id} value={String(p.id)} disabled={(p.stock ?? 0) <= 0}>
+                  <option key={p.id} value={String(p.id)}>
                     {p.name} — {formatMoney(displayPrice(p, config.pricing), sym)}
-                    {(p.stock ?? 0) <= 0 ? " (out of stock)" : ""}
                   </option>
                 ))}
               </Select>

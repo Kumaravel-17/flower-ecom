@@ -32,7 +32,7 @@ export default function SiteThemeBridge() {
   }, [config.design]);
 
   useEffect(() => {
-    const logo = config.brand.logoEmoji;
+    const logo = config.brand.favicon || config.brand.logoImage || config.brand.logoEmoji;
     if (!logo) return;
 
     const { href, type } = buildLogoFavicon(logo, config.design.heroBlush);
@@ -59,7 +59,7 @@ export default function SiteThemeBridge() {
       link.setAttribute("data-dynamic-favicon", "true");
       document.head.appendChild(link);
     }
-  }, [config.brand.logoEmoji, config.design.heroBlush]);
+  }, [config.brand.favicon, config.brand.logoImage, config.brand.logoEmoji, config.design.heroBlush]);
 
   return null;
 }

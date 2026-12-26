@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ApiErrorFallback from "../components/ApiErrorFallback";
+import PageLoader from "../components/PageLoader";
 import ProductCard from "../components/ProductCard";
 import Reveal from "../components/Reveal";
 import type { Product } from "../data/siteData";
@@ -104,7 +105,7 @@ export default function ShopClient() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: design.pageBackground }}>
-      <section className="relative h-[540px] sm:h-[600px] w-full flex items-center overflow-hidden mb-16 sm:mb-20 border-b border-[#efe2e8]">
+      <section className="relative min-h-[440px] sm:h-[600px] py-14 sm:py-0 w-full flex items-center overflow-hidden mb-10 sm:mb-20 border-b border-[#efe2e8]">
         <div className="absolute inset-0 w-full h-full">
           {shopHero.image && (
             <img alt="Shop hero" className="ken-burns w-full h-full object-cover object-center" src={shopHero.image} />
@@ -148,7 +149,7 @@ export default function ShopClient() {
         </div>
       </section>
 
-      <div className="max-w-[1280px] mx-auto px-6 grid grid-cols-1 md:grid-cols-12 items-start gap-10 pb-24">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 items-start gap-8 md:gap-10 pb-16 sm:pb-24">
         <aside className="md:col-span-3 md:sticky md:top-28 flex flex-col gap-6">
           <div className="rounded-2xl bg-white border border-[#f0e2e8] p-6 space-y-7">
             <h3 className="font-eb-garamond italic text-[26px] leading-[32px] text-[#1c1b1b] pb-3 border-b border-[#f1e4e9]">
@@ -248,26 +249,12 @@ export default function ShopClient() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7" aria-busy="true" aria-label="Loading products">
-              {Array.from({ length: itemsPerPage }).map((_, i) => (
-                <div
-                  key={i}
-                  className="bg-white rounded-2xl overflow-hidden border border-[#f0e2e8] animate-pulse flex flex-col"
-                >
-                  <div className="aspect-[4/3] bg-[#f8eff3]" />
-                  <div className="p-4 sm:p-5 space-y-2.5 flex-1 flex flex-col">
-                    <div className="h-2.5 w-16 rounded bg-[#f1e1e8]" />
-                    <div className="h-6 w-3/4 rounded bg-[#efe5e9]" />
-                    <div className="h-10 w-full rounded-full bg-[#f8eff3] mt-auto" />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <PageLoader size="inline" label="Loading arrangements…" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
               {displayedProducts.map((product, i) => (
                 <Reveal key={product.id} delay={(i % 3) * 80} className="h-full">
-                  <ProductCard product={product} showPrice={false} />
+                  <ProductCard product={product} />
                 </Reveal>
               ))}
             </div>

@@ -7,7 +7,7 @@ import { useSiteConfig } from "../site/SiteConfigProvider";
 
 export default function ProductCard({
   product,
-  showPrice = true,
+  showPrice,
   squareImage = false,
 }: {
   product: Product;
@@ -17,6 +17,7 @@ export default function ProductCard({
   const { config } = useSiteConfig();
   const { items, addItem, removeItem } = useCart();
   const { pricing, design } = config;
+  const displayPriceVisible = showPrice ?? pricing.showPrice !== false;
   const matchingItems = items.filter((item) => item.productId === String(product.id));
   const added = matchingItems.length > 0;
   const displayPrice = resolveDisplayPrice(product, pricing).toLocaleString("en-IN");
@@ -59,7 +60,7 @@ export default function ProductCard({
           {product.name}
         </h3>
 
-        {showPrice && (
+        {displayPriceVisible && (
           <div className="flex items-baseline gap-2 mt-auto mb-3.5">
             <span className="font-dm-sans text-lg font-semibold tabular-nums" style={{ color: design.primary }}>
               {pricing.currencySymbol}
@@ -78,7 +79,7 @@ export default function ProductCard({
           type="button"
           onClick={handleAdd}
           className={`w-full py-2.5 rounded-full font-dm-sans text-[13px] font-semibold tracking-[0.04em] transition-all duration-300 active:scale-[0.98] ${
-            !showPrice ? "mt-auto" : ""
+            !displayPriceVisible ? "mt-auto" : ""
           } ${
             added
               ? "bg-[var(--site-primary,#db2777)] text-white border border-[var(--site-primary,#db2777)]"

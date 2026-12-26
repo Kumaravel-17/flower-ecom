@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import BrandLogo from "../../components/BrandLogo";
+import PageLoader from "../../components/PageLoader";
 import { authApi, type AuthUser } from "../../lib/api";
 import { useSiteConfig } from "../../site/SiteConfigProvider";
 import { AdminDataProvider } from "../_lib/store";
@@ -124,7 +126,9 @@ function Sidebar({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 px-5 py-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-pink-50 text-lg">{config.brand.logoEmoji}</div>
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pink-50 text-lg">
+          <BrandLogo brand={config.brand} />
+        </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-stone-900">{config.brand.name}</p>
           <p className="text-xs text-stone-500">Store admin</p>
@@ -183,8 +187,6 @@ function AdminAuthScreen({
   onLogout: () => void;
 }) {
   const { config } = useSiteConfig();
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -195,10 +197,7 @@ function AdminAuthScreen({
     setError(null);
     setLoading(true);
     try {
-      const res =
-        mode === "login"
-          ? await authApi.login(email, password)
-          : await authApi.register(name, email, password);
+      const res = await authApi.login(email, password);
       onAuthenticated(res.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
@@ -236,46 +235,31 @@ function AdminAuthScreen({
     <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
       <Card className="w-full max-w-md p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-pink-50 text-xl">
-            {config.brand.logoEmoji}
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-pink-50 text-xl">
+            <BrandLogo brand={config.brand} />
           </div>
           <div>
             <h1 className="text-lg font-semibold text-stone-900">{config.brand.name} Admin</h1>
             <p className="text-xs text-stone-500">
-              {mode === "login" ? "Sign in to manage products, content, and images." : "Create an account."}
+              Sign in to manage products, content, and images.
             </p>
           </div>
         </div>
 
         <form onSubmit={submit} className="space-y-4">
-          {mode === "register" && (
-            <Field label="Name">
-              <Input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
-            </Field>
-          )}
           <Field label="Email">
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus={mode === "login"} />
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           </Field>
           <Field label="Password">
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
           <Button type="submit" variant="primary" disabled={loading} className="w-full">
-            {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
+            {loading ? "Please wait…" : "Sign in"}
           </Button>
         </form>
 
-        <div className="mt-5 flex items-center justify-between text-xs text-stone-500">
-          <button
-            type="button"
-            className="font-semibold text-[#b90064] hover:underline"
-            onClick={() => {
-              setMode(mode === "login" ? "register" : "login");
-              setError(null);
-            }}
-          >
-            {mode === "login" ? "Need an account? Register" : "Already have an account? Sign in"}
-          </button>
+        <div className="mt-5 flex justify-end text-xs text-stone-500">
           <Link href="/" className="hover:text-stone-800 hover:underline">
             Storefront
           </Link>
@@ -320,24 +304,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   };
 
   if (checkingAuth) {
-    return (
-      <div
-        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-stone-50 px-6"
-        role="status"
-        aria-busy="true"
-        aria-label="Checking session"
-      >
-        <div className="relative flex h-14 w-14 items-center justify-center">
-          <div className="absolute inset-0 rounded-full border-4 border-pink-100 border-t-[#b90064] animate-spin" />
-          {config.brand.logoEmoji && (
-            <span className="text-xl" aria-hidden>
-              {config.brand.logoEmoji}
-            </span>
-          )}
-        </div>
-        <p className="text-sm font-medium text-stone-500">Checking session…</p>
-      </div>
-    );
+    return <PageLoader size="screen" label="Checking session…" />;
   }
 
   if (!user || user.role !== "admin") {
@@ -394,7 +361,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               >
                 <Icon name="menu" />
               </button>
-              <span className="text-lg">{config.brand.logoEmoji}</span>
+              {(config.brand.logoImage || config.brand.logoEmoji) && (
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md text-lg">
+                  <BrandLogo brand={config.brand} />
+                </span>
+              )}
               <span className="text-sm font-semibold">{config.brand.name} admin</span>
             </header>
 

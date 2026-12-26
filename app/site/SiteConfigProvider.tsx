@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import ApiErrorFallback from "../components/ApiErrorFallback";
+import PageLoader from "../components/PageLoader";
 import {
   apiProductToFrontend,
   contentApi,
@@ -131,17 +132,7 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
   return (
     <SiteConfigContext.Provider value={value}>
       {!apiLoaded ? (
-        <div
-          className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fcf9f8] px-6"
-          role="status"
-          aria-busy="true"
-          aria-label="Loading"
-        >
-          <div className="relative flex h-14 w-14 items-center justify-center">
-            <div className="absolute inset-0 rounded-full border-4 border-pink-100 border-t-[#b90064] animate-spin" />
-          </div>
-          <p className="text-sm font-medium text-[#8e6f77]">Loading…</p>
-        </div>
+        <PageLoader size="screen" />
       ) : apiError ? (
         <ApiErrorFallback message={apiError} onRetry={() => void reloadFromApi()} />
       ) : (

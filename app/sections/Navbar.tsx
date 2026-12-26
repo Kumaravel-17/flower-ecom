@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import BrandLogo from "../components/BrandLogo";
 import { useCart } from "../site/CartProvider";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
@@ -61,23 +62,24 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-[72px]">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[64px] py-2 sm:min-h-[72px] sm:py-0">
             {/* Brand wordmark */}
-            <Link href="/" className="flex items-center gap-3 shrink-0 group">
-              <span
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f9eff3] border border-[#ebd7df] text-xl transition-transform duration-300 group-hover:scale-105 select-none"
-                aria-hidden
-              >
-                {brand.logoEmoji}
-              </span>
-              <div className="leading-none">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-initial group">
+              {(brand.logoImage || brand.logoEmoji) && (
+                <span
+                  className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f9eff3] border border-[#ebd7df] text-lg sm:text-xl transition-transform duration-300 group-hover:scale-105 select-none"
+                >
+                  <BrandLogo brand={brand} />
+                </span>
+              )}
+              <div className="leading-none min-w-0">
                 <div
-                  className="font-eb-garamond italic text-[26px] font-medium tracking-tight leading-none text-[#1c1b1b]"
+                  className="font-eb-garamond italic text-[19px] sm:text-[26px] font-medium tracking-tight leading-tight text-[#1c1b1b]"
                 >
                   {brand.name}
                 </div>
                 <div
-                  className="font-dm-sans text-[9px] font-semibold tracking-[0.26em] uppercase mt-1"
+                  className="font-dm-sans text-[7.5px] sm:text-[9px] font-semibold tracking-[0.06em] sm:tracking-[0.26em] leading-snug uppercase mt-0.5 sm:mt-1 break-words"
                   style={{ color: design.primary }}
                 >
                   {brand.tagline}
@@ -135,7 +137,7 @@ export default function Navbar() {
             </div>
 
             {/* Mobile right controls */}
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex md:hidden items-center gap-2 shrink-0">
               <Link
                 href="/cart"
                 className="inline-flex items-center gap-1.5 rounded-full text-white px-3 h-9 text-xs font-semibold"

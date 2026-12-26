@@ -15,6 +15,8 @@ export interface SiteDesign {
 
 export interface SiteBrand {
   logoEmoji: string;
+  logoImage: string;
+  favicon: string;
   name: string;
   tagline: string;
 }
@@ -167,6 +169,7 @@ export interface FooterColumnConfig {
 export interface SitePricing {
   currencySymbol: string;
   multiplyFromStoredPrice: number;
+  showPrice?: boolean;
 }
 
 export interface AboutValueItem {
@@ -296,6 +299,8 @@ export function createEmptySiteConfig(): SiteConfig {
     },
     brand: {
       logoEmoji: "",
+      logoImage: "",
+      favicon: "",
       name: "",
       tagline: "",
     },
@@ -402,6 +407,7 @@ export function createEmptySiteConfig(): SiteConfig {
     pricing: {
       currencySymbol: "",
       multiplyFromStoredPrice: 1,
+      showPrice: true,
     },
     cart: {
       title: "",

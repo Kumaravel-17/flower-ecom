@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import BrandLogo from "../../components/BrandLogo";
 import { useSiteConfig } from "../../site/SiteConfigProvider";
 import { sectionHref } from "../_components/AdminShell";
 import { Badge, Card, CardHeader, EmptyState, Icon, type IconName } from "../_components/ui";
 import {
-  LOW_STOCK,
   OPEN_STATUSES,
   ORDER_STATUSES,
   STATUS_TONE,
@@ -128,9 +128,6 @@ export default function DashboardSection() {
     const revenue = billable.reduce((t, o) => t + (o.total || 0), 0);
     const open = orders.filter((o) => OPEN_STATUSES.has(o.status));
     const products = config.products;
-    const outOfStock = products.filter((p) => (p.stock ?? 0) <= 0);
-    const lowStock = products.filter((p) => (p.stock ?? 0) > 0 && (p.stock ?? 0) <= LOW_STOCK);
-    const unitsInStock = products.reduce((t, p) => t + (p.stock ?? 0), 0);
 
     // Revenue for the 6 months ending at the latest order month.
     const latest = billable.map((o) => monthKey(o.date)).sort().at(-1) ?? new Date().toISOString().slice(0, 7);
@@ -168,9 +165,8 @@ export default function DashboardSection() {
       revenue,
       aov: billable.length ? revenue / billable.length : 0,
       open,
-      outOfStock,
-      lowStock,
-      unitsInStock,
+      productCount: products.length,
+      pinnedCount: products.filter((p) => p.featured).length,
       months,
       thisMonth,
       change,
@@ -183,7 +179,6 @@ export default function DashboardSection() {
   }, [orders, config.products, config.pricing]);
 
   const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
-  const alerts = [...s.outOfStock, ...s.lowStock];
 
   return (
     <div className="space-y-6">
@@ -194,14 +189,18 @@ export default function DashboardSection() {
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-medium text-white/75">{today}</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-              {config.brand.logoEmoji} {config.brand.name} dashboard
+            <h1 className="mt-1 flex items-center gap-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+              {(config.brand.logoImage || config.brand.logoEmoji) && (
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/15 text-xl">
+                  <BrandLogo brand={config.brand} />
+                </span>
+              )}
+              <span>{config.brand.name} dashboard</span>
             </h1>
             <p className="mt-2 max-w-xl text-sm text-white/80">
               {s.open.length > 0
-                ? `You have ${s.open.length} order${s.open.length === 1 ? "" : "s"} waiting to be fulfilled`
-                : "All orders are fulfilled"}
-              {alerts.length > 0 ? ` and ${alerts.length} product${alerts.length === 1 ? "" : "s"} that need restocking.` : "."}
+                ? `You have ${s.open.length} order${s.open.length === 1 ? "" : "s"} waiting to be fulfilled.`
+                : "All orders are fulfilled."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -242,12 +241,12 @@ export default function DashboardSection() {
         />
         <Kpi label="Avg. order value" value={money(s.aov)} sub={`${customers.length} customers`} icon="customers" href={sectionHref("customers")} accent="#8b5cf6" />
         <Kpi
-          label="Stock alerts"
-          value={String(alerts.length)}
-          sub={`${s.outOfStock.length} out · ${s.lowStock.length} low · ${s.unitsInStock.toLocaleString("en-IN")} units in stock`}
-          icon="alert"
+          label="Products"
+          value={String(s.productCount)}
+          sub={`${s.pinnedCount} pinned on home page`}
+          icon="products"
           href={sectionHref("products")}
-          accent={alerts.length ? "#f59e0b" : "#10b981"}
+          accent="#10b981"
         />
       </div>
 
@@ -307,9 +306,9 @@ export default function DashboardSection() {
         </Card>
       </div>
 
-      {/* Recent orders + stock */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      {/* Recent orders */}
+      <div>
+        <Card>
           <CardHeader
             title="Recent orders"
             actions={
@@ -361,45 +360,6 @@ export default function DashboardSection() {
                 </tbody>
               </table>
             </div>
-          )}
-        </Card>
-
-        <Card>
-          <CardHeader
-            title="Stock alerts"
-            description={`Out of stock or ${LOW_STOCK} units or fewer`}
-            actions={
-              <Link href={sectionHref("products")} className="text-xs font-semibold text-[#b90064] hover:underline">
-                Manage
-              </Link>
-            }
-          />
-          {alerts.length === 0 ? (
-            <EmptyState icon="check" title="All stocked up" body="No products are low or out of stock." />
-          ) : (
-            <ul className="divide-y divide-stone-100">
-              {alerts.slice(0, 6).map((p) => {
-                const out = (p.stock ?? 0) <= 0;
-                return (
-                  <li key={p.id} className="flex items-center gap-3 px-5 py-2.5">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image} alt="" className="h-10 w-10 rounded-lg border border-stone-100 object-cover" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-stone-800">{p.name}</p>
-                      <p className="text-xs text-stone-400">{p.category}</p>
-                    </div>
-                    <Badge tone={out ? "red" : "amber"}>{out ? "Out of stock" : `${p.stock} left`}</Badge>
-                  </li>
-                );
-              })}
-              {alerts.length > 6 && (
-                <li className="px-5 py-3">
-                  <Link href={sectionHref("products")} className="text-xs font-semibold text-[#b90064] hover:underline">
-                    +{alerts.length - 6} more products need restocking
-                  </Link>
-                </li>
-              )}
-            </ul>
           )}
         </Card>
       </div>

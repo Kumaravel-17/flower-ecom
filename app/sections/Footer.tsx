@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import BrandLogo from "../components/BrandLogo";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
 const socialIcons = [
@@ -59,19 +60,21 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#181115] text-[#d9c7cf]">
-      <div className="max-w-[1280px] mx-auto px-6 pt-20 pb-14">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-10 sm:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center gap-3 mb-6 w-fit group">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 border border-white/15 text-xl transition-transform duration-300 group-hover:scale-105 select-none">
-                {brand.logoEmoji}
-              </span>
-              <div className="leading-none">
-                <div className="font-eb-garamond italic text-[28px] font-medium text-white leading-none">
+              {(brand.logoImage || brand.logoEmoji) && (
+                <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white/10 border border-white/15 text-xl transition-transform duration-300 group-hover:scale-105 select-none">
+                  <BrandLogo brand={brand} />
+                </span>
+              )}
+              <div className="leading-none min-w-0">
+                <div className="font-eb-garamond italic text-[24px] sm:text-[28px] font-medium text-white leading-none">
                   {brand.name}
                 </div>
                 <div
-                  className="font-dm-sans text-[9px] font-semibold tracking-[0.26em] uppercase mt-1"
+                  className="font-dm-sans text-[8px] sm:text-[9px] font-semibold tracking-[0.14em] sm:tracking-[0.26em] uppercase mt-1"
                   style={{ color: "#f48bb6" }}
                 >
                   {brand.tagline}
@@ -96,7 +99,7 @@ export default function Footer() {
                 <p className="font-dm-sans text-[11px] font-semibold text-[#d9c7cf] uppercase tracking-[0.18em] mb-3">
                   {footer.newsletterEyebrow}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="email"
                     value={email}
@@ -135,25 +138,25 @@ export default function Footer() {
                 {col.title}
               </h4>
               <ul className="flex flex-col gap-3">
-                {col.links.map((link, idx) => {
-                  const label = typeof link === "string" ? link : link.label;
-                  const href = typeof link === "string" ? "#" : link.href;
-                  const isAdminLink = typeof link === "string" ? false : link.isAdmin;
-                  return (
-                    <li key={`${col.title}-${label}-${idx}`}>
-                      <Link
-                        href={href}
-                        className={`font-dm-sans text-sm transition-colors duration-150 ${
-                          isAdminLink
-                            ? "font-semibold text-[#f48bb6] hover:text-white"
-                            : "text-[#bfa8b2] hover:text-white"
-                        }`}
-                      >
-                        {label}
-                      </Link>
-                    </li>
-                  );
-                })}
+                {col.links
+                  .filter((link) => {
+                    if (typeof link === "string") return true;
+                    return !link.isAdmin && !/^\/admin(\/|$|\?)/i.test(link.href || "");
+                  })
+                  .map((link, idx) => {
+                    const label = typeof link === "string" ? link : link.label;
+                    const href = typeof link === "string" ? "#" : link.href;
+                    return (
+                      <li key={`${col.title}-${label}-${idx}`}>
+                        <Link
+                          href={href}
+                          className="font-dm-sans text-sm text-[#bfa8b2] hover:text-white transition-colors duration-150"
+                        >
+                          {label}
+                        </Link>
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           ))}
@@ -161,7 +164,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="max-w-[1280px] mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-dm-sans text-xs text-[#967e88] text-center sm:text-left">
             © {new Date().getFullYear()} {brand.name} {brand.tagline}. All rights reserved. {footer.copyrightLine}
           </p>

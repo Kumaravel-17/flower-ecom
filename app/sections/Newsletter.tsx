@@ -21,11 +21,11 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="relative py-20 bg-[#f8eff3] border-t border-[#eedde4] overflow-hidden">
+    <section className="relative py-14 sm:py-20 bg-[#f8eff3] border-t border-[#eedde4] overflow-hidden">
       <div className="drift-slow pointer-events-none absolute -right-16 -bottom-16 h-64 w-64 rounded-full bg-white/50 blur-3xl" aria-hidden />
-      <div className="relative max-w-2xl mx-auto text-center px-6">
+      <div className="relative max-w-2xl mx-auto text-center px-4 sm:px-6">
         <Reveal variant="scale">
-          <div className="rounded-3xl bg-white/85 backdrop-blur-sm border border-[#eedde4] px-6 py-12 sm:px-12 ambient-shadow">
+          <div className="rounded-3xl bg-white/85 backdrop-blur-sm border border-[#eedde4] px-5 py-10 sm:px-12 sm:py-12 ambient-shadow">
             <span className="floating-card inline-block text-2xl mb-3" aria-hidden>
               {newsletter.emoji}
             </span>

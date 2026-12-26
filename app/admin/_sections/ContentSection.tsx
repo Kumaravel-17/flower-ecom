@@ -129,11 +129,23 @@ function BrandGroup() {
   const d = config.design;
   return (
     <div className="space-y-8">
-      <Block title="Identity">
-        <div className="grid gap-4 sm:grid-cols-[100px_1fr_1fr]">
-          <TextField label="Logo emoji" value={config.brand.logoEmoji} onChange={(logoEmoji) => patch("brand", { logoEmoji })} />
+      <Block title="Identity" description="Upload a logo image and favicon, or use a fallback emoji.">
+        <div className="grid gap-4 sm:grid-cols-[120px_1fr_1fr]">
+          <TextField label="Logo emoji" value={config.brand.logoEmoji} onChange={(logoEmoji) => patch("brand", { logoEmoji })} placeholder="🌸" />
           <TextField label="Store name" value={config.brand.name} onChange={(name) => patch("brand", { name })} />
           <TextField label="Tagline" value={config.brand.tagline} onChange={(tagline) => patch("brand", { tagline })} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ImageField
+            label="Logo image"
+            value={config.brand.logoImage ?? ""}
+            onChange={(logoImage) => patch("brand", { logoImage })}
+          />
+          <ImageField
+            label="Favicon"
+            value={config.brand.favicon ?? ""}
+            onChange={(favicon) => patch("brand", { favicon })}
+          />
         </div>
         <TextField
           label="Announcement bar"
@@ -167,6 +179,15 @@ function BrandGroup() {
             />
           </Field>
         </div>
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-lg border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm font-medium text-stone-700">
+          <input
+            type="checkbox"
+            checked={config.pricing.showPrice !== false}
+            onChange={(e) => patch("pricing", { showPrice: e.target.checked })}
+            className="h-4 w-4 rounded border-stone-300 text-[#b90064] focus:ring-[#b90064]"
+          />
+          Show prices on storefront (Shop &amp; Featured Products)
+        </label>
       </Block>
     </div>
   );
@@ -834,7 +855,7 @@ function FooterGroup() {
 }
 
 const GROUPS: Group[] = [
-  { id: "brand", label: "Brand & colours", description: "Store name, announcement bar, colours and pricing.", page: "/", render: () => <BrandGroup /> },
+  { id: "brand", label: "Brand & colours", description: "Store name, logo, favicon, announcement bar, colours and pricing.", page: "/", render: () => <BrandGroup /> },
   { id: "navigation", label: "Navigation", description: "Announcement bar and links in the top menu.", page: "/", render: () => <NavigationGroup /> },
   { id: "home", label: "Home page", description: "Hero, Atelier story, featured strip, FAQ and newsletter.", page: "/", render: () => <HomeGroup /> },
   { id: "occasions", label: "Occasions", description: "The shop-by-occasion grid on the home page.", page: "/", render: () => <OccasionsGroup /> },

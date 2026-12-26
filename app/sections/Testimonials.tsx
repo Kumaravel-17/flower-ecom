@@ -9,7 +9,7 @@ export default function Testimonials() {
   const { testimonialsSection, testimonials } = config;
 
   return (
-    <section className="py-24 bg-white border-t border-[#f2e6eb]">
+    <section className="py-16 sm:py-24 bg-white border-t border-[#f2e6eb]">
       <div className={BANNER_STYLES.container}>
         <Reveal className="text-center mb-14 space-y-2.5">
           <span className={BANNER_STYLES.sectionEyebrow}>{testimonialsSection.eyebrow}</span>
@@ -19,7 +19,7 @@ export default function Testimonials() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((t, i) => (
             <Reveal key={t.name} delay={i * 110}>
-              <div className="group relative flex h-full flex-col rounded-2xl bg-[#fcf9f8] border border-[#f0e2e8] p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-[#dfb8c8] hover:shadow-[0_22px_44px_-24px_rgba(105,36,67,0.2)]">
+              <div className="group relative flex h-full flex-col rounded-2xl bg-[#fcf9f8] border border-[#f0e2e8] p-6 sm:p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-[#dfb8c8] hover:shadow-[0_22px_44px_-24px_rgba(105,36,67,0.2)]">
                 <span
                   className="font-eb-garamond text-6xl leading-none text-[#e6c8d5] select-none -mb-3 transition-transform duration-500 origin-left group-hover:scale-110 group-hover:text-[var(--site-primary,#db2777)]/40"
                   aria-hidden

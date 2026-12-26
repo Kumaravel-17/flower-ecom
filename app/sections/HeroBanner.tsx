@@ -125,7 +125,7 @@ export default function HeroBanner() {
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative overflow-hidden py-14 sm:py-20 lg:py-24"
+      className="relative overflow-hidden py-10 sm:py-20 lg:py-24"
       style={{
         background: `radial-gradient(ellipse at 78% 35%, #f6dce7 0%, ${design.heroBlush} 42%, #fcf9f8 100%)`,
       }}
@@ -179,7 +179,7 @@ export default function HeroBanner() {
         aria-hidden
       />
 
-      <div className={`${BANNER_STYLES.container} relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center`}>
+      <div className={`${BANNER_STYLES.container} relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center`}>
         {/* Copy column with staggered entrance */}
         <div className="lg:col-span-6 space-y-6">
           <div
@@ -231,9 +231,9 @@ export default function HeroBanner() {
         </div>
 
         {/* Editorial arch image column */}
-        <div className="lg:col-span-6 relative flex justify-center items-center py-6 lg:py-0 hero-enter-scale" style={{ animationDelay: "200ms" }}>
-          <div className="relative w-full max-w-[440px]">
-            <div className="absolute -inset-3 rounded-t-[240px] rounded-b-[28px] border border-[#e3c7d3]" aria-hidden />
+        <div className="lg:col-span-6 relative flex justify-center items-center py-4 sm:py-6 lg:py-0 hero-enter-scale" style={{ animationDelay: "200ms" }}>
+          <div className="relative w-full max-w-[340px] sm:max-w-[440px]">
+            <div className="absolute -inset-2 sm:-inset-3 rounded-t-[240px] rounded-b-[28px] border border-[#e3c7d3]" aria-hidden />
 
             <div style={{ "--shine": 0.35, "--shine-delay": "1s" } as CSSProperties} className="hb-shine relative aspect-[4/5] w-full overflow-hidden rounded-t-[228px] rounded-b-[24px] bg-white ambient-shadow">
               {h.heroImage && (
@@ -246,27 +246,27 @@ export default function HeroBanner() {
             </div>
 
             {/* Counter-floating spotlight card */}
-            <div style={{ "--shine": 0.9, "--shine-delay": "1.6s" } as CSSProperties} className="hb-shine floating-card absolute -left-4 sm:-left-10 top-12 bg-white/92 backdrop-blur-md border border-[#f0e2e8] rounded-2xl px-4 py-3 ambient-shadow flex items-center gap-3">
+            <div style={{ "--shine": 0.9, "--shine-delay": "1.6s" } as CSSProperties} className="hb-shine floating-card absolute left-2 sm:-left-10 top-6 sm:top-12 bg-white/92 backdrop-blur-md border border-[#f0e2e8] rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 ambient-shadow flex items-center gap-2.5 sm:gap-3">
               <span
-                className="flex h-10 w-10 items-center justify-center rounded-full text-lg"
+                className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-base sm:text-lg"
                 style={{ backgroundColor: `${design.accent}14` }}
               >
                 🌸
               </span>
               <div className="leading-tight">
-                <div className="font-dm-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8e6f77]">
+                <div className="font-dm-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#8e6f77]">
                   {h.floatingSpotlightName}
                 </div>
-                <div className="font-eb-garamond text-xl font-medium text-[#1c1b1b]">
+                <div className="font-eb-garamond text-base sm:text-xl font-medium text-[#1c1b1b]">
                   {h.floatingSpotlightPrice}
                 </div>
               </div>
             </div>
 
             {/* Counter-floating delivery badge */}
-            <div style={{ "--shine": 0.25, "--shine-delay": "2.2s" } as CSSProperties} className="hb-shine floating-card-alt absolute -right-2 sm:-right-8 bottom-8 bg-[#181115]/92 backdrop-blur-md text-white rounded-2xl px-5 py-3.5 ambient-shadow">
-              <div className="font-eb-garamond italic text-lg leading-none">{h.freeDeliveryTitle}</div>
-              <div className="font-dm-sans text-[10px] tracking-[0.18em] uppercase text-white/70 mt-1">
+            <div style={{ "--shine": 0.25, "--shine-delay": "2.2s" } as CSSProperties} className="hb-shine floating-card-alt absolute right-2 sm:-right-8 bottom-4 sm:bottom-8 bg-[#181115]/92 backdrop-blur-md text-white rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3.5 ambient-shadow">
+              <div className="font-eb-garamond italic text-base sm:text-lg leading-none">{h.freeDeliveryTitle}</div>
+              <div className="font-dm-sans text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.18em] uppercase text-white/70 mt-1">
                 {h.freeDeliverySubtitle} · {h.ratingLine}
               </div>
             </div>
