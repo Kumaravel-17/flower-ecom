@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import ApiErrorFallback from "../components/ApiErrorFallback";
-import PageLoader from "../components/PageLoader";
+import { useMemo, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import Reveal from "../components/Reveal";
-import type { Product } from "../data/siteData";
-import { apiProductToFrontend, productsApi, type ProductQuery } from "../lib/api";
+import { resolveDisplayPrice, type ProductQuery } from "../lib/api";
 import { BANNER_STYLES } from "../lib/bannerStyles";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
@@ -15,81 +12,62 @@ type SortKey = NonNullable<ProductQuery["sort"]>;
 
 export default function ShopClient() {
   const { config } = useSiteConfig();
-  const { shopHero, shopSidebar, design } = config;
+  const { products, shopHero, shopSidebar, design, pricing } = config;
 
   const [selectedFlowerTypes, setSelectedFlowerTypes] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortKey>("featured");
   const [flowerName, setFlowerName] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-
-  const [apiItems, setApiItems] = useState<Product[]>([]);
-  const [apiTotal, setApiTotal] = useState(0);
-  const [apiPages, setApiPages] = useState(1);
-  const [apiTypes, setApiTypes] = useState<string[]>([]);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [retryTick, setRetryTick] = useState(0);
-  const [loadedKey, setLoadedKey] = useState("");
-  const requestKey = `${debouncedSearch}|${selectedFlowerTypes.join(",")}|${sortBy}|${currentPage}|${retryTick}`;
-  const loading = loadedKey !== requestKey;
 
   const itemsPerPage = 6;
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setDebouncedSearch(flowerName.trim());
-    }, 250);
-    return () => clearTimeout(t);
-  }, [flowerName]);
+  // Derived strictly from backend products already fetched during initial page load
+  const flowerTypes = useMemo(() => {
+    const set = new Set(products.map((p) => p.category).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [products]);
 
-  useEffect(() => {
-    let active = true;
-    productsApi
-      .list({
-        search: debouncedSearch || undefined,
-        types: selectedFlowerTypes.length ? selectedFlowerTypes : undefined,
-        sort: sortBy,
-        page: currentPage,
-        limit: itemsPerPage,
-      })
-      .then((res) => {
-        if (!active) return;
-        setApiError(null);
-        setApiItems(res.data.map(apiProductToFrontend));
-        setApiTotal(res.total);
-        setApiPages(Math.max(1, res.pages));
-        setApiTypes(Array.isArray(res.types) ? res.types : []);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setApiError(err instanceof Error ? err.message : "Could not load products. Please try again.");
-        setApiItems([]);
-        setApiTotal(0);
-        setApiPages(1);
-        setApiTypes([]);
-      })
-      .finally(() => {
-        if (active) setLoadedKey(requestKey);
-      });
+  const filteredAndSorted = useMemo(() => {
+    const q = flowerName.trim().toLowerCase();
+    const filtered = products.filter((product) => {
+      if (selectedFlowerTypes.length > 0 && !selectedFlowerTypes.includes(product.category)) {
+        return false;
+      }
+      if (
+        q &&
+        !product.name.toLowerCase().includes(q) &&
+        !product.category.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
 
-    return () => {
-      active = false;
-    };
-  }, [debouncedSearch, selectedFlowerTypes, sortBy, currentPage, requestKey]);
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "price_asc") {
+        return resolveDisplayPrice(a, pricing) - resolveDisplayPrice(b, pricing);
+      }
+      if (sortBy === "price_desc") {
+        return resolveDisplayPrice(b, pricing) - resolveDisplayPrice(a, pricing);
+      }
+      if (sortBy === "name") {
+        return a.name.localeCompare(b.name);
+      }
+      if (sortBy === "newest") {
+        return String(b.id).localeCompare(String(a.id));
+      }
+      // featured: pinned first
+      return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+    });
+  }, [products, selectedFlowerTypes, flowerName, sortBy, pricing]);
 
-  const flowerTypes = apiTypes;
-  const totalCount = apiTotal;
-  const totalPages = apiPages;
-  const displayedProducts = apiItems;
-
-  if (!loading && apiError) {
-    return (
-      <ApiErrorFallback
-        message={apiError}
-        onRetry={() => setRetryTick((n) => n + 1)}
-      />
-    );
-  }
+  const totalCount = filteredAndSorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const displayedProducts = filteredAndSorted.slice(
+    (safePage - 1) * itemsPerPage,
+    safePage * itemsPerPage
+  );
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -217,16 +195,7 @@ export default function ShopClient() {
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#b90064] mb-1">Curation</p>
               <h2 className="font-eb-garamond text-3xl text-gray-900">
-                {loading ? (
-                  <span className="inline-flex items-center gap-2 italic text-[#8e6f77]">
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#e2bdc7] border-t-[#b90064]" />
-                    Loading arrangements…
-                  </span>
-                ) : (
-                  <>
-                    <span className="font-bold">{totalCount}</span> <span className="italic">Exquisite</span> Arrangements
-                  </>
-                )}
+                <span className="font-bold">{totalCount}</span> <span className="italic">Exquisite</span> Arrangements
               </h2>
             </div>
             <div className="flex items-center gap-2">
@@ -248,26 +217,22 @@ export default function ShopClient() {
             </div>
           </div>
 
-          {loading ? (
-            <PageLoader size="inline" label="Loading arrangements…" />
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-              {displayedProducts.map((product, i) => (
-                <Reveal key={product.id} delay={(i % 3) * 80} className="h-full">
-                  <ProductCard product={product} />
-                </Reveal>
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            {displayedProducts.map((product, i) => (
+              <Reveal key={product.id} delay={(i % 3) * 80} className="h-full">
+                <ProductCard product={product} />
+              </Reveal>
+            ))}
+          </div>
 
           {totalPages > 1 && (
             <div className="flex justify-center items-center gap-4 pt-12">
               <button
                 type="button"
-                onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
+                onClick={() => handlePageChange(Math.max(1, safePage - 1))}
+                disabled={safePage === 1}
                 className={`w-10 h-10 flex items-center justify-center rounded-full border text-sm transition-colors ${
-                  currentPage === 1
+                  safePage === 1
                     ? "border-[#e2bdc7] text-[#5a3f47] cursor-not-allowed"
                     : "border-[#e2bdc7] text-[#5a3f47] hover:border-[#b90064] hover:text-[#b90064]"
                 }`}
@@ -280,21 +245,21 @@ export default function ShopClient() {
                   key={page}
                   onClick={() => handlePageChange(page)}
                   className={`w-10 h-10 flex items-center justify-center rounded-full text-sm font-semibold transition-colors ${
-                    currentPage === page
+                    safePage === page
                       ? "text-white"
                       : "border border-[#e2bdc7] text-[#5a3f47] hover:bg-[#f6f3f2]"
                   }`}
-                  style={currentPage === page ? { backgroundColor: design.primary } : undefined}
+                  style={safePage === page ? { backgroundColor: design.primary } : undefined}
                 >
                   {page}
                 </button>
               ))}
               <button
                 type="button"
-                onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-                disabled={currentPage === totalPages}
+                onClick={() => handlePageChange(Math.min(totalPages, safePage + 1))}
+                disabled={safePage === totalPages}
                 className={`w-10 h-10 flex items-center justify-center rounded-full border text-sm transition-colors ${
-                  currentPage === totalPages
+                  safePage === totalPages
                     ? "border-[#e2bdc7] text-[#5a3f47] cursor-not-allowed"
                     : "border-[#e2bdc7] text-[#5a3f47] hover:border-[#b90064] hover:text-[#b90064]"
                 }`}
@@ -304,20 +269,20 @@ export default function ShopClient() {
             </div>
           )}
 
-          {displayedProducts.length === 0 && !loading && (
+          {displayedProducts.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[#e5cfd8] bg-white text-center py-16 px-6">
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#f8eff3] flex items-center justify-center">
                 <span className="text-3xl">🌸</span>
               </div>
               <h3 className="font-eb-garamond italic text-[28px] leading-[34px] text-[#1c1b1b] mb-2">
-                {flowerTypes.length === 0 && totalCount === 0 ? "No bouquets yet" : "No products found"}
+                {products.length === 0 ? "No bouquets yet" : "No products found"}
               </h3>
               <p className="font-dm-sans text-sm text-[#8e6f77] mb-6">
-                {flowerTypes.length === 0 && totalCount === 0
+                {products.length === 0
                   ? "Add your first flower bouquet from the admin panel."
                   : "Try adjusting your search or flower type filters."}
               </p>
-              {flowerTypes.length === 0 && totalCount === 0 && (
+              {products.length === 0 && (
                 <Link href="/admin?section=products" className={BANNER_STYLES.buttonPrimary}>
                   Add Bouquet in Admin
                 </Link>

@@ -12,6 +12,7 @@ export default function CartClient() {
   const { config } = useSiteConfig();
   const { items, totalCount, subtotal, updateQty, removeItem, clearCart } = useCart();
   const sym = config.pricing.currencySymbol || "₹";
+  const showPrice = config.pricing.showPrice !== false;
 
   const [customer, setCustomer] = useState("");
   const [phone, setPhone] = useState("");
@@ -101,12 +102,14 @@ export default function CartClient() {
               <span className="text-[#8e6f77]">Delivery Address</span>
               <span className="text-right text-[#1c1b1b] max-w-xs">{confirmedOrder.address}</span>
             </div>
-            <div className="flex justify-between pt-3 border-t border-[#efe2e8] text-base font-semibold">
-              <span className="text-[#1c1b1b]">Total</span>
-              <span className="text-[var(--site-primary,#db2777)] tabular-nums">
-                {formatMoney(confirmedOrder.total)}
-              </span>
-            </div>
+            {showPrice && (
+              <div className="flex justify-between pt-3 border-t border-[#efe2e8] text-base font-semibold">
+                <span className="text-[#1c1b1b]">Total</span>
+                <span className="text-[var(--site-primary,#db2777)] tabular-nums">
+                  {formatMoney(confirmedOrder.total)}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -209,9 +212,11 @@ export default function CartClient() {
                           +
                         </button>
                       </div>
-                      <p className="font-eb-garamond text-2xl text-[var(--site-primary,#db2777)] font-medium tabular-nums">
-                        {formatMoney(line.unitPrice * line.qty)}
-                      </p>
+                      {showPrice && (
+                        <p className="font-eb-garamond text-2xl text-[var(--site-primary,#db2777)] font-medium tabular-nums">
+                          {formatMoney(line.unitPrice * line.qty)}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -322,7 +327,11 @@ export default function CartClient() {
                   disabled={submitting}
                   className="btn-sheen w-full rounded-full bg-[var(--site-primary,#db2777)] text-white text-sm font-semibold tracking-wide py-4 hover:brightness-110 disabled:opacity-50 transition-all"
                 >
-                  {submitting ? "Placing Order…" : `Confirm Booking — ${formatMoney(total)}`}
+                  {submitting
+                    ? "Placing Order…"
+                    : showPrice
+                      ? `Confirm Booking — ${formatMoney(total)}`
+                      : "Confirm Booking"}
                 </button>
               </form>
             )}
@@ -333,30 +342,53 @@ export default function CartClient() {
             <div className="ambient-card rounded-2xl p-6 sm:p-7">
               <h2 className="font-eb-garamond text-2xl text-[#1c1b1b] mb-6">Order summary</h2>
 
-              <dl className="space-y-3 text-sm">
-                <div className="flex justify-between text-[#5a3f47]">
-                  <dt>Subtotal</dt>
-                  <dd className="font-medium text-[#1c1b1b] tabular-nums">{formatMoney(subtotal)}</dd>
-                </div>
-                <div className="flex justify-between text-[#5a3f47]">
-                  <dt>Shipping</dt>
-                  <dd className="font-medium text-[#1c1b1b] tabular-nums">
-                    {items.length === 0 ? formatMoney(0) : shipping === 0 ? "Free" : formatMoney(shipping)}
-                  </dd>
-                </div>
-                <div className="flex justify-between text-[#5a3f47]">
-                  <dt>Taxes (5%)</dt>
-                  <dd className="font-medium text-[#1c1b1b] tabular-nums">
-                    {items.length === 0 ? formatMoney(0) : formatMoney(tax)}
-                  </dd>
-                </div>
-                <div className="border-t border-[#efe2e8] pt-4 mt-4 flex justify-between items-baseline">
-                  <dt className="text-base font-semibold text-[#1c1b1b]">Total</dt>
-                  <dd className="font-eb-garamond text-3xl text-[var(--site-primary,#db2777)] font-medium tabular-nums">
-                    {formatMoney(items.length === 0 ? 0 : total)}
-                  </dd>
-                </div>
-              </dl>
+              {showPrice ? (
+                <dl className="space-y-3 text-sm">
+                  <div className="flex justify-between text-[#5a3f47]">
+                    <dt>Subtotal</dt>
+                    <dd className="font-medium text-[#1c1b1b] tabular-nums">{formatMoney(subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between text-[#5a3f47]">
+                    <dt>Shipping</dt>
+                    <dd className="font-medium text-[#1c1b1b] tabular-nums">
+                      {items.length === 0 ? formatMoney(0) : shipping === 0 ? "Free" : formatMoney(shipping)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between text-[#5a3f47]">
+                    <dt>Taxes (5%)</dt>
+                    <dd className="font-medium text-[#1c1b1b] tabular-nums">
+                      {items.length === 0 ? formatMoney(0) : formatMoney(tax)}
+                    </dd>
+                  </div>
+                  <div className="border-t border-[#efe2e8] pt-4 mt-4 flex justify-between items-baseline">
+                    <dt className="text-base font-semibold text-[#1c1b1b]">Total</dt>
+                    <dd className="font-eb-garamond text-3xl text-[var(--site-primary,#db2777)] font-medium tabular-nums">
+                      {formatMoney(items.length === 0 ? 0 : total)}
+                    </dd>
+                  </div>
+                </dl>
+              ) : (
+                <dl className="space-y-3 text-sm">
+                  {items.length === 0 ? (
+                    <p className="text-[#8e6f77]">No items added yet.</p>
+                  ) : (
+                    items.map((line) => (
+                      <div key={line.key} className="flex justify-between gap-4 text-[#5a3f47]">
+                        <dt className="min-w-0 truncate">{line.name}</dt>
+                        <dd className="shrink-0 font-semibold text-[#1c1b1b] tabular-nums">
+                          × {line.qty}
+                        </dd>
+                      </div>
+                    ))
+                  )}
+                  <div className="border-t border-[#efe2e8] pt-4 mt-4 flex justify-between items-baseline">
+                    <dt className="text-base font-semibold text-[#1c1b1b]">Total items</dt>
+                    <dd className="font-eb-garamond text-3xl text-[var(--site-primary,#db2777)] font-medium tabular-nums">
+                      {totalCount}
+                    </dd>
+                  </div>
+                </dl>
+              )}
 
               {!showCheckout && (
                 <button
@@ -374,9 +406,11 @@ export default function CartClient() {
                 </button>
               )}
 
-              <p className="mt-4 flex items-center justify-center gap-2 text-xs text-[#8e6f77]">
-                Free delivery on orders above ₹999
-              </p>
+              {showPrice && (
+                <p className="mt-4 flex items-center justify-center gap-2 text-xs text-[#8e6f77]">
+                  Free delivery on orders above ₹999
+                </p>
+              )}
             </div>
 
             <div className="flex items-start gap-3 rounded-2xl border border-[#f0e2e8] bg-white px-4 py-4">

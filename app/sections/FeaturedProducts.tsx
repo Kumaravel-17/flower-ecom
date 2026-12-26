@@ -1,37 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import Reveal from "../components/Reveal";
-import type { Product } from "../data/siteData";
-import { apiProductToFrontend, productsApi } from "../lib/api";
 import { BANNER_STYLES } from "../lib/bannerStyles";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
 export default function FeaturedProducts() {
   const { config } = useSiteConfig();
   const { homeFeatured, products } = config;
-  const featuredFromBackend = products.filter((p) => p.featured).slice(0, 6);
-  const [featured, setFeatured] = useState<Product[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    productsApi
-      .list({ featured: true, limit: 6 })
-      .then((res) => {
-        if (!active) return;
-        setFeatured(res.data.map(apiProductToFrontend));
-      })
-      .catch(() => {
-        if (active) setFeatured([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const displayed = featured ?? featuredFromBackend;
+  const displayed = products.filter((p) => p.featured).slice(0, 6);
 
   return (
     <section className="py-14 sm:py-16 bg-[#fcf9f8]">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Product } from "../data/siteData";
 import { resolveDisplayOriginalPrice, resolveDisplayPrice } from "../lib/api";
 import { useCart } from "../site/CartProvider";
@@ -24,6 +26,43 @@ export default function ProductCard({
   const rawOriginal = resolveDisplayOriginalPrice(product, pricing);
   const displayOriginal = rawOriginal ? rawOriginal.toLocaleString("en-IN") : null;
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+
+  const openPreview = () => {
+    setZoom(1);
+    setPreviewOpen(true);
+  };
+  const closePreview = () => {
+    setPreviewOpen(false);
+    setZoom(1);
+  };
+  const zoomOut = () => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))));
+  const zoomIn = () => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))));
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPreviewOpen(false);
+        setZoom(1);
+      } else if (e.key === "+" || e.key === "=") {
+        setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))));
+      } else if (e.key === "-") {
+        setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))));
+      } else if (e.key === "0") {
+        setZoom(1);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [previewOpen]);
+
   const handleAdd = () => {
     if (added) {
       matchingItems.forEach((item) => removeItem(item.key));
@@ -43,11 +82,18 @@ export default function ProductCard({
       <div className={squareImage ? "px-4 pt-4" : ""}>
         <div className={`relative bg-[#f8eff3] aspect-[4/3] overflow-hidden ${squareImage ? "rounded-none" : ""}`}>
           {product.image && (
-            <img
-              src={product.image}
-              alt={product.name}
-              className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${squareImage ? "rounded-none" : ""}`}
-            />
+            <button
+              type="button"
+              onClick={openPreview}
+              aria-label={`View full image of ${product.name}`}
+              className="block h-full w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b90064]"
+            >
+              <img
+                src={product.image}
+                alt={product.name}
+                className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${squareImage ? "rounded-none" : ""}`}
+              />
+            </button>
           )}
         </div>
       </div>
@@ -89,6 +135,85 @@ export default function ProductCard({
           {added ? "✓ Added" : "Add to Bag"}
         </button>
       </div>
+
+      {previewOpen &&
+        product.image &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-sm sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label={product.name}
+            onClick={closePreview}
+          >
+            {/* Top controls: zoom + close */}
+            <div
+              className="fixed right-4 top-4 z-[101] flex items-center gap-2 sm:right-6 sm:top-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-1 rounded-full bg-white/95 px-1.5 py-1 shadow-lg">
+                <button
+                  type="button"
+                  onClick={zoomOut}
+                  disabled={zoom <= 0.5}
+                  aria-label="Zoom out"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-semibold text-[#1c1b1b] transition-colors hover:bg-stone-100 disabled:opacity-35 disabled:hover:bg-transparent"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom(1)}
+                  title="Reset zoom"
+                  className="min-w-[3.25rem] text-center font-dm-sans text-xs font-semibold tabular-nums text-[#1c1b1b] hover:text-[#b90064]"
+                >
+                  {Math.round(zoom * 100)}%
+                </button>
+                <button
+                  type="button"
+                  onClick={zoomIn}
+                  disabled={zoom >= 3}
+                  aria-label="Zoom in"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-semibold text-[#1c1b1b] transition-colors hover:bg-stone-100 disabled:opacity-35 disabled:hover:bg-transparent"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={closePreview}
+                aria-label="Close image preview"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#1c1b1b] shadow-lg transition-transform hover:scale-105"
+              >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div
+              className="flex max-h-[82vh] max-w-[92vw] items-center justify-center overflow-auto rounded-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={product.image}
+                alt={product.name}
+                style={{
+                  transform: `scale(${zoom})`,
+                  transformOrigin: "center center",
+                }}
+                className="max-h-[82vh] max-w-[92vw] rounded-xl bg-white object-contain shadow-2xl transition-transform duration-200"
+              />
+            </div>
+
+            <p className="mt-4 text-center font-dm-sans text-sm font-medium text-white/90">
+              {product.name}
+              {product.category ? ` · ${product.category}` : ""}
+            </p>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
