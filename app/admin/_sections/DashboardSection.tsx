@@ -141,12 +141,6 @@ export default function DashboardSection() {
 
     const byStatus = ORDER_STATUSES.map((st) => ({ status: st, count: orders.filter((o) => o.status === st).length }));
 
-    const topProducts = [...products]
-      .filter((p) => (p.sold ?? 0) > 0)
-      .sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0))
-      .slice(0, 5)
-      .map((p) => ({ p, units: p.sold ?? 0 }));
-
     const recent = [...orders].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, 6);
 
     return {
@@ -161,7 +155,6 @@ export default function DashboardSection() {
       thisMonth,
       change,
       byStatus,
-      topProducts,
       recent,
     };
   }, [orders, config.products]);
@@ -400,41 +393,6 @@ export default function DashboardSection() {
                 </tbody>
               </table>
             </div>
-          )}
-        </Card>
-      </div>
-
-      {/* Best sellers */}
-      <div>
-        <Card>
-          <CardHeader title="Best sellers" description="By units sold" />
-          {s.topProducts.length === 0 ? (
-            <EmptyState icon="products" title="No sales yet" />
-          ) : (
-            <ul className="divide-y divide-stone-100">
-              {s.topProducts.map(({ p, units }, i) => (
-                <li key={p.id} className="flex items-center gap-4 px-5 py-3">
-                  <span className="w-5 text-center text-sm font-semibold text-stone-400">{i + 1}</span>
-                  {p.image ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={p.image} alt="" className="h-11 w-11 rounded-lg border border-stone-100 object-cover" />
-                  ) : (
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-100 bg-stone-50 text-xs text-stone-400">
-                      —
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-stone-900">{p.name}</p>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-stone-100">
-                      <div className="h-1.5 rounded-full bg-[#b90064]" style={{ width: `${(units / s.topProducts[0].units) * 100}%` }} />
-                    </div>
-                  </div>
-                  <div className="w-24 text-right">
-                    <p className="text-sm font-semibold tabular-nums text-stone-900">{units.toLocaleString("en-IN")} sold</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
           )}
         </Card>
       </div>
