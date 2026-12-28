@@ -125,13 +125,9 @@ function Sidebar({
   const { config } = useSiteConfig();
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-col items-center gap-2 border-b border-stone-100 px-5 py-5 text-center">
-        <div className="flex h-12 w-full items-center justify-center text-2xl">
-          <BrandLogo brand={config.brand} blend className="h-full w-auto max-w-[160px] object-contain" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold leading-tight text-stone-900">{config.brand.name}</p>
-          <p className="mt-0.5 text-xs text-stone-500">Store admin</p>
+      <div className="flex items-center justify-center border-b border-stone-100 px-5 py-5">
+        <div className="flex h-14 w-full items-center justify-center text-3xl">
+          <BrandLogo brand={config.brand} blend className="h-full w-auto max-w-[180px] object-contain" />
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-3 py-2">
