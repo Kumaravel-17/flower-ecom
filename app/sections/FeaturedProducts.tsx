@@ -12,7 +12,7 @@ export default function FeaturedProducts() {
   const displayed = products.filter((p) => p.featured).slice(0, 6);
 
   return (
-    <section className="py-14 sm:py-16 bg-[#fcf9f8]">
+    <section id="featured" className="scroll-mt-20 py-14 sm:py-16 bg-[#fcf9f8]">
       <div className={BANNER_STYLES.container}>
         <Reveal className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 gap-4">
           <div className="space-y-1.5">

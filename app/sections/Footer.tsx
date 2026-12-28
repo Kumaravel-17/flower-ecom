@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import BrandLogo from "../components/BrandLogo";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
@@ -45,16 +44,9 @@ const socialIcons = [
 
 export default function Footer() {
   const { config } = useSiteConfig();
-  const { brand, footer, footerColumns, design } = config;
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const { brand, footer, footerColumns } = config;
 
   const isAdmin = (usePathname() || "").startsWith("/admin");
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email && email.includes("@")) setSubscribed(true);
-  };
 
   if (isAdmin) return null;
 
@@ -63,18 +55,18 @@ export default function Footer() {
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-10 sm:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center gap-3 mb-6 w-fit group">
-              {(brand.logoImage || brand.logoEmoji) && (
-                <span className="flex h-11 sm:h-12 w-auto shrink-0 items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 group-hover:scale-105 select-none">
-                  <BrandLogo brand={brand} />
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 mb-6 max-w-full group">
+              {(brand.footerLogoImage || brand.logoImage || brand.logoEmoji) && (
+                <span className="flex h-9 sm:h-12 w-auto shrink-0 items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 group-hover:scale-105 select-none">
+                  <BrandLogo brand={{ ...brand, logoImage: brand.footerLogoImage || brand.logoImage }} />
                 </span>
               )}
               <div className="leading-none min-w-0">
-                <div className="font-eb-garamond italic text-[24px] sm:text-[28px] font-medium text-white leading-none">
+                <div className="font-eb-garamond italic text-[clamp(18px,5vw,24px)] sm:text-[26px] font-medium text-white leading-tight whitespace-nowrap">
                   {brand.name}
                 </div>
                 <div
-                  className="font-dm-sans text-[8px] sm:text-[9px] font-semibold tracking-[0.14em] sm:tracking-[0.26em] uppercase mt-1"
+                  className="font-dm-sans text-[clamp(6px,1.8vw,9px)] sm:text-[9px] font-semibold tracking-[0.04em] sm:tracking-[0.16em] lg:tracking-[0.2em] leading-tight uppercase mt-0.5 sm:mt-1 break-words"
                   style={{ color: "#f48bb6" }}
                 >
                   {brand.tagline}
@@ -85,38 +77,6 @@ export default function Footer() {
             <p className="font-dm-sans text-sm text-[#bfa8b2] leading-relaxed mb-7 max-w-sm">
               {footer.tagline}
             </p>
-
-            {subscribed ? (
-              <div className="flex items-center gap-3 rounded-2xl border border-[#f48bb6]/30 bg-white/5 px-4 py-3 mb-6 max-w-sm">
-                <span className="text-lg">🌸</span>
-                <div>
-                  <p className="text-sm font-semibold text-white">Welcome to {brand.name}.</p>
-                  <p className="text-xs text-[#f48bb6]">Check your inbox for your studio welcome note.</p>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="mb-7 max-w-sm">
-                <p className="font-dm-sans text-[11px] font-semibold text-[#d9c7cf] uppercase tracking-[0.18em] mb-3">
-                  {footer.newsletterEyebrow}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your@email.com"
-                    className="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-sm text-white placeholder-[#967e88] focus:outline-none focus:border-[#f48bb6] transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    className="hover:brightness-110 active:scale-95 text-white font-semibold px-5 py-2.5 rounded-full text-sm transition-all shrink-0"
-                    style={{ backgroundColor: design.primary }}
-                  >
-                    Join
-                  </button>
-                </div>
-              </form>
-            )}
 
             <div className="flex items-center gap-2.5">
               {socialIcons.map((s) => (

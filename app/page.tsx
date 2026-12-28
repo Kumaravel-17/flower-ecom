@@ -5,7 +5,6 @@ import FeaturedProducts from "./sections/FeaturedProducts";
 import WhyUs from "./sections/WhyUs";
 import Testimonials from "./sections/Testimonials";
 import FaqSection from "./sections/FaqSection";
-import Newsletter from "./sections/Newsletter";
 
 
 export default function HomePage() {
@@ -18,7 +17,6 @@ export default function HomePage() {
       <WhyUs />
       <Testimonials />
       <FaqSection />
-      <Newsletter />
     </div>
   );
 }

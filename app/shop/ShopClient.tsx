@@ -97,7 +97,7 @@ export default function ShopClient() {
           <div className="max-w-xl space-y-6">
             <span
               className={`${BANNER_STYLES.eyebrow} hero-enter`}
-              style={{ color: design.accent, backgroundColor: `${design.accent}22`, animationDelay: "60ms" }}
+              style={{ animationDelay: "60ms" }}
             >
               {shopHero.eyebrow}
             </span>
@@ -130,7 +130,7 @@ export default function ShopClient() {
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 items-start gap-8 md:gap-10 pb-16 sm:pb-24">
         <aside className="md:col-span-3 md:sticky md:top-28 flex flex-col gap-6">
           <div className="rounded-2xl bg-white border border-[#f0e2e8] p-6 space-y-7">
-            <h3 className="font-eb-garamond italic text-[26px] leading-[32px] text-[#1c1b1b] pb-3 border-b border-[#f1e4e9]">
+            <h3 className={`${BANNER_STYLES.cardTitle} italic pb-3 border-b border-[#f1e4e9]`}>
               Filter By
             </h3>
             <div className="flex flex-col gap-7">
@@ -175,10 +175,10 @@ export default function ShopClient() {
             <span className="text-2xl block" aria-hidden>
               🌿
             </span>
-            <h4 className="font-eb-garamond italic text-[24px] leading-[30px] text-[#1c1b1b]">
+            <h4 className={`${BANNER_STYLES.cardTitle} italic`}>
               {shopSidebar.careTitle}
             </h4>
-            <p className="font-dm-sans text-sm text-[#5a3f47] leading-relaxed">{shopSidebar.careBody}</p>
+            <p className={BANNER_STYLES.cardDescription}>{shopSidebar.careBody}</p>
             {shopSidebar.readMoreLabel && (
               <Link
                 className="inline-block font-dm-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#b90064] border-b border-[#b90064]/50 pb-0.5 hover:border-[#b90064]"
@@ -193,8 +193,8 @@ export default function ShopClient() {
         <div className="md:col-span-9 flex flex-col gap-8 h-full">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-[#e5e2e1] pb-8 gap-4">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#b90064] mb-1">Curation</p>
-              <h2 className="font-eb-garamond text-3xl text-gray-900">
+              <p className={`${BANNER_STYLES.sectionEyebrow} mb-1`}>Curation</p>
+              <h2 className={BANNER_STYLES.sectionTitle}>
                 <span className="font-bold">{totalCount}</span> <span className="italic">Exquisite</span> Arrangements
               </h2>
             </div>
@@ -274,10 +274,10 @@ export default function ShopClient() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#f8eff3] flex items-center justify-center">
                 <span className="text-3xl">🌸</span>
               </div>
-              <h3 className="font-eb-garamond italic text-[28px] leading-[34px] text-[#1c1b1b] mb-2">
+              <h3 className={`${BANNER_STYLES.cardTitle} italic mb-2`}>
                 {products.length === 0 ? "No bouquets yet" : "No products found"}
               </h3>
-              <p className="font-dm-sans text-sm text-[#8e6f77] mb-6">
+              <p className={`${BANNER_STYLES.cardDescription} text-[#8e6f77] mb-6`}>
                 {products.length === 0
                   ? "Add your first flower bouquet from the admin panel."
                   : "Try adjusting your search or flower type filters."}

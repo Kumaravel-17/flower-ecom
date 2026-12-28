@@ -10,6 +10,7 @@ import { useSiteConfig } from "../site/SiteConfigProvider";
 
 export default function CartClient() {
   const { config } = useSiteConfig();
+  const cart = config.cart;
   const { items, totalCount, subtotal, updateQty, removeItem, clearCart } = useCart();
   const sym = config.pricing.currencySymbol || "₹";
   const showPrice = config.pricing.showPrice !== false;
@@ -37,7 +38,7 @@ export default function CartClient() {
     if (!customer.trim()) return setError("Please enter your full name.");
     if (!phone.trim() && !email.trim()) return setError("Please enter a phone number or email.");
     if (!address.trim()) return setError("Please enter your delivery address.");
-    if (items.length === 0) return setError("Your bag is empty.");
+    if (items.length === 0) return setError("Your cart is empty.");
 
     setSubmitting(true);
     try {
@@ -78,10 +79,10 @@ export default function CartClient() {
             🌸
           </div>
           <span className={BANNER_STYLES.eyebrow}>Order Confirmed</span>
-          <h1 className="font-eb-garamond italic text-4xl sm:text-5xl text-[#1c1b1b]">
+          <h1 className={BANNER_STYLES.title}>
             Thank you, {confirmedOrder.customer}
           </h1>
-          <p className="font-dm-sans text-[#5a3f47] text-base max-w-md mx-auto">
+          <p className={`${BANNER_STYLES.description} max-w-md mx-auto`}>
             Your bouquet booking has been received and is now listed with our studio team.
           </p>
 
@@ -129,27 +130,30 @@ export default function CartClient() {
     <div className="bg-[#fcf9f8] min-h-[calc(100vh-12rem)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         <div className="hero-enter flex items-baseline gap-4 mb-2">
-          <h1 className={BANNER_STYLES.title}>Your bag</h1>
+          <h1 className={BANNER_STYLES.title}>{cart.title}</h1>
           <span className={BANNER_STYLES.eyebrow}>{totalCount} ITEMS</span>
         </div>
-        <p className={`${BANNER_STYLES.description} hero-enter mb-10`} style={{ animationDelay: "120ms" }}>
-          Review your bespoke blooms and complete your booking details below.
-        </p>
+        {cart.description && (
+          <p className={`${BANNER_STYLES.description} hero-enter mb-10`} style={{ animationDelay: "120ms" }}>
+            {cart.description}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10 items-start">
           {/* Left: lines + gift note + checkout form */}
           <div className="lg:col-span-2 space-y-6">
             {items.length === 0 ? (
               <div className="ambient-card rounded-2xl p-12 text-center text-[#5a3f47]">
-                <p className="font-eb-garamond italic text-2xl text-[#1c1b1b] mb-2">
-                  Your bag is currently empty
-                </p>
-                <p className="font-dm-sans text-sm text-[#8e6f77] mb-6">
-                  Explore our collection and add your favourite bouquets to book an order.
-                </p>
-                <Link href="/shop" className={BANNER_STYLES.buttonPrimary}>
-                  Browse Bouquets
-                </Link>
+                {cart.emptyMessage && (
+                  <p className={`${BANNER_STYLES.cardTitle} italic mb-6`}>
+                    {cart.emptyMessage}
+                  </p>
+                )}
+                {cart.emptyCta && (
+                  <Link href="/shop" className={BANNER_STYLES.buttonPrimary}>
+                    {cart.emptyCta}
+                  </Link>
+                )}
               </div>
             ) : (
               items.map((line) => (
@@ -188,7 +192,7 @@ export default function CartClient() {
                     <p className="font-dm-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8e6f77]">
                       {line.category} · {line.size}
                     </p>
-                    <h2 className="font-eb-garamond text-2xl text-[#1c1b1b] mt-0.5">{line.name}</h2>
+                    <h2 className={`${BANNER_STYLES.cardTitle} mt-0.5`}>{line.name}</h2>
 
                     <div className="flex flex-wrap items-center justify-between gap-4 mt-5">
                       <div className="inline-flex items-center rounded-full bg-[#f8eff3] border border-[#ebd7df]">
@@ -258,7 +262,7 @@ export default function CartClient() {
               >
                 <div>
                   <span className={BANNER_STYLES.sectionEyebrow}>Booking Details</span>
-                  <h2 className="font-eb-garamond italic text-3xl text-[#1c1b1b] mt-1">
+                  <h2 className={`${BANNER_STYLES.sectionTitle} mt-1`}>
                     Delivery information
                   </h2>
                 </div>
@@ -325,7 +329,7 @@ export default function CartClient() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-sheen w-full rounded-full bg-[var(--site-primary,#db2777)] text-white text-sm font-semibold tracking-wide py-4 hover:brightness-110 disabled:opacity-50 transition-all"
+                  className="btn-sheen w-full rounded-full bg-[var(--site-primary,#db2777)] text-white text-sm font-semibold tracking-wide px-7 py-3 hover:brightness-110 disabled:opacity-50 transition-all"
                 >
                   {submitting
                     ? "Placing Order…"
@@ -340,22 +344,22 @@ export default function CartClient() {
           {/* Right: summary */}
           <Reveal variant="right" delay={120} className="lg:col-span-1 space-y-6">
             <div className="ambient-card rounded-2xl p-6 sm:p-7">
-              <h2 className="font-eb-garamond text-2xl text-[#1c1b1b] mb-6">Order summary</h2>
+              <h2 className={`${BANNER_STYLES.cardTitle} mb-6`}>Order summary</h2>
 
               {showPrice ? (
                 <dl className="space-y-3 text-sm">
                   <div className="flex justify-between text-[#5a3f47]">
-                    <dt>Subtotal</dt>
+                    <dt>{cart.subtotalLabel}</dt>
                     <dd className="font-medium text-[#1c1b1b] tabular-nums">{formatMoney(subtotal)}</dd>
                   </div>
                   <div className="flex justify-between text-[#5a3f47]">
-                    <dt>Shipping</dt>
+                    <dt>{cart.shippingLabel}</dt>
                     <dd className="font-medium text-[#1c1b1b] tabular-nums">
                       {items.length === 0 ? formatMoney(0) : shipping === 0 ? "Free" : formatMoney(shipping)}
                     </dd>
                   </div>
                   <div className="flex justify-between text-[#5a3f47]">
-                    <dt>Taxes (5%)</dt>
+                    <dt>{cart.taxLabel}</dt>
                     <dd className="font-medium text-[#1c1b1b] tabular-nums">
                       {items.length === 0 ? formatMoney(0) : formatMoney(tax)}
                     </dd>
@@ -400,9 +404,9 @@ export default function CartClient() {
                       document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
                     }, 80);
                   }}
-                  className="btn-sheen mt-8 w-full rounded-full bg-[var(--site-primary,#db2777)] text-white text-sm font-semibold tracking-wide py-4 hover:brightness-110 hover:-translate-y-0.5 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-md shadow-pink-900/10"
+                  className="btn-sheen mt-8 w-full rounded-full bg-[var(--site-primary,#db2777)] text-white text-sm font-semibold tracking-wide px-7 py-3 hover:brightness-110 hover:-translate-y-0.5 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-md shadow-pink-900/10"
                 >
-                  PROCEED TO BOOKING
+                  {cart.checkoutButton}
                 </button>
               )}
 

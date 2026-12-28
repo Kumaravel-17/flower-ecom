@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { BANNER_STYLES } from "../lib/bannerStyles";
 import type { Product } from "../data/siteData";
 import { resolveDisplayOriginalPrice, resolveDisplayPrice } from "../lib/api";
 import { useCart } from "../site/CartProvider";
@@ -102,7 +103,7 @@ export default function ProductCard({
         <p className="font-dm-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8e6f77] mb-1">
           {product.category}
         </p>
-        <h3 className="font-eb-garamond text-[21px] leading-[25px] font-medium text-[#1c1b1b] mb-2 group-hover:text-[#b90064] transition-colors">
+        <h3 className={`${BANNER_STYLES.cardTitle} mb-2 group-hover:text-[#b90064] transition-colors`}>
           {product.name}
         </h3>
 
@@ -124,7 +125,7 @@ export default function ProductCard({
         <button
           type="button"
           onClick={handleAdd}
-          className={`w-full py-2.5 rounded-full font-dm-sans text-[13px] font-semibold tracking-[0.04em] transition-all duration-300 active:scale-[0.98] ${
+          className={`w-full px-7 py-3 rounded-full font-dm-sans text-[13px] font-semibold tracking-[0.04em] transition-all duration-300 active:scale-[0.98] ${
             !displayPriceVisible ? "mt-auto" : ""
           } ${
             added
@@ -132,7 +133,7 @@ export default function ProductCard({
               : "bg-[#f9eff3] text-[var(--site-primary,#db2777)] border border-[#e8d5dd] group-hover:bg-[var(--site-primary,#db2777)] group-hover:text-white group-hover:border-[var(--site-primary,#db2777)]"
           }`}
         >
-          {added ? "✓ Added" : "Add to Bag"}
+          {added ? "✓ Added" : "Add to Cart"}
         </button>
       </div>
 

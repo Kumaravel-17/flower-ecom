@@ -10,13 +10,13 @@ import { useSiteConfig } from "../../site/SiteConfigProvider";
 import { AdminDataProvider } from "../_lib/store";
 import { Button, Card, Field, Icon, Input, Modal, ToastProvider, useToast, type IconName } from "./ui";
 
-export type AdminSection = "dashboard" | "orders" | "products" | "customers" | "content";
+export type AdminSection = "dashboard" | "orders" | "products" | "enquiries" | "content";
 
 export const NAV_ITEMS: { id: AdminSection; label: string; icon: IconName }[] = [
   { id: "dashboard", label: "Dashboard", icon: "dashboard" },
   { id: "orders", label: "Orders", icon: "orders" },
   { id: "products", label: "Products", icon: "products" },
-  { id: "customers", label: "Customers", icon: "customers" },
+  { id: "enquiries", label: "Enquiries", icon: "mail" },
   { id: "content", label: "Site content", icon: "content" },
 ];
 
@@ -125,13 +125,13 @@ function Sidebar({
   const { config } = useSiteConfig();
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-5 py-5">
-        <div className="flex h-10 w-auto shrink-0 items-center justify-center text-2xl">
-          <BrandLogo brand={config.brand} blend />
+      <div className="flex flex-col items-center gap-2 border-b border-stone-100 px-5 py-5 text-center">
+        <div className="flex h-12 w-full items-center justify-center text-2xl">
+          <BrandLogo brand={config.brand} blend className="h-full w-auto max-w-[160px] object-contain" />
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-stone-900">{config.brand.name}</p>
-          <p className="text-xs text-stone-500">Store admin</p>
+          <p className="text-sm font-semibold leading-tight text-stone-900">{config.brand.name}</p>
+          <p className="mt-0.5 text-xs text-stone-500">Store admin</p>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-3 py-2">

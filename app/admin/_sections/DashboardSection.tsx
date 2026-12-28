@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import BrandLogo from "../../components/BrandLogo";
 import { useSiteConfig } from "../../site/SiteConfigProvider";
@@ -10,11 +11,8 @@ import {
   OPEN_STATUSES,
   ORDER_STATUSES,
   STATUS_TONE,
-  displayPrice,
   formatDate,
-  formatMoney,
   initials,
-  useCustomers,
   useOrders,
 } from "../_lib/store";
 
@@ -26,8 +24,6 @@ const STATUS_COLOR: Record<string, string> = {
   Delivered: "#10b981",
   Cancelled: "#f43f5e",
 };
-
-const CATEGORY_COLORS = ["#b90064", "#e6007e", "#f472b6", "#fb7185", "#f9a8d4", "#c084fc", "#a8a29e"];
 
 function monthKey(date: string) {
   return date.slice(0, 7); // YYYY-MM
@@ -74,20 +70,20 @@ function Kpi({
   );
 }
 
-function RevenueChart({ months, money }: { months: { key: string; revenue: number; orders: number }[]; money: (n: number) => string }) {
-  const max = Math.max(1, ...months.map((m) => m.revenue));
-  const ticks = [1, 0.5, 0];
+function OrdersChart({ months }: { months: { key: string; orders: number }[] }) {
+  const max = Math.max(1, ...months.map((m) => m.orders));
+  const ticks = [max, Math.ceil(max / 2), 0];
   return (
     <div className="flex gap-3">
       <div className="flex h-56 flex-col justify-between pb-6 text-right text-[11px] tabular-nums text-stone-400">
-        {ticks.map((t) => (
-          <span key={t}>{money(max * t)}</span>
+        {ticks.map((t, idx) => (
+          <span key={`${t}-${idx}`}>{t}</span>
         ))}
       </div>
       <div className="relative flex-1">
         <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col justify-between" style={{ height: "calc(14rem - 1.5rem)" }}>
-          {ticks.map((t) => (
-            <span key={t} className="border-t border-dashed border-stone-200" />
+          {ticks.map((_, idx) => (
+            <span key={idx} className="border-t border-dashed border-stone-200" />
           ))}
         </div>
         <div className="relative flex h-56 items-end gap-2 sm:gap-4">
@@ -98,10 +94,10 @@ function RevenueChart({ months, money }: { months: { key: string; revenue: numbe
                 <div className="relative flex w-full flex-1 items-end justify-center">
                   <div
                     className={`w-full max-w-[56px] rounded-t-md transition-colors ${last ? "bg-[#b90064]" : "bg-pink-200 group-hover:bg-pink-300"}`}
-                    style={{ height: `${Math.max(m.revenue ? 4 : 0, (m.revenue / max) * 100)}%` }}
+                    style={{ height: `${Math.max(m.orders ? 4 : 0, (m.orders / max) * 100)}%` }}
                   />
                   <div className="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-stone-900 px-2 py-1 text-[11px] text-white opacity-0 shadow transition-opacity group-hover:opacity-100">
-                    {money(m.revenue)} · {m.orders} order{m.orders === 1 ? "" : "s"}
+                    {m.orders} order{m.orders === 1 ? "" : "s"}
                   </div>
                 </div>
                 <span className={`mt-2 h-4 text-[11px] ${last ? "font-semibold text-stone-900" : "text-stone-400"}`}>{monthLabel(m.key)}</span>
@@ -117,30 +113,31 @@ function RevenueChart({ months, money }: { months: { key: string; revenue: numbe
 /* ─── Dashboard ──────────────────────────────────────────────────────────── */
 
 export default function DashboardSection() {
+  const router = useRouter();
   const { config } = useSiteConfig();
   const { orders } = useOrders();
-  const { customers } = useCustomers();
-  const sym = config.pricing.currencySymbol;
-  const money = (n: number) => formatMoney(n, sym);
 
   const s = useMemo(() => {
-    const billable = orders.filter((o) => o.status !== "Cancelled");
-    const revenue = billable.reduce((t, o) => t + (o.total || 0), 0);
+    const activeOrders = orders.filter((o) => o.status !== "Cancelled");
     const open = orders.filter((o) => OPEN_STATUSES.has(o.status));
+    const delivered = orders.filter((o) => o.status === "Delivered");
     const products = config.products;
+    const liveCount = products.filter((p) => p.active !== false).length;
+    const hiddenCount = products.length - liveCount;
+    const pinnedCount = products.filter((p) => p.featured).length;
 
-    // Revenue for the 6 months ending at the latest order month.
-    const latest = billable.map((o) => monthKey(o.date)).sort().at(-1) ?? new Date().toISOString().slice(0, 7);
+    // Order count for the 6 months ending at the latest order month.
+    const latest = activeOrders.map((o) => monthKey(o.date)).sort().at(-1) ?? new Date().toISOString().slice(0, 7);
     const [y, m] = latest.split("-").map(Number);
     const months = Array.from({ length: 6 }, (_, i) => {
       const d = new Date(y, m - 1 - (5 - i), 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      const inMonth = billable.filter((o) => monthKey(o.date) === key);
-      return { key, revenue: inMonth.reduce((t, o) => t + o.total, 0), orders: inMonth.length };
+      const inMonth = activeOrders.filter((o) => monthKey(o.date) === key);
+      return { key, orders: inMonth.length };
     });
     const thisMonth = months[5];
     const prevMonth = months[4];
-    const change = prevMonth.revenue ? ((thisMonth.revenue - prevMonth.revenue) / prevMonth.revenue) * 100 : null;
+    const change = prevMonth.orders ? ((thisMonth.orders - prevMonth.orders) / prevMonth.orders) * 100 : null;
 
     const byStatus = ORDER_STATUSES.map((st) => ({ status: st, count: orders.filter((o) => o.status === st).length }));
 
@@ -148,71 +145,92 @@ export default function DashboardSection() {
       .filter((p) => (p.sold ?? 0) > 0)
       .sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0))
       .slice(0, 5)
-      .map((p) => ({ p, units: p.sold ?? 0, revenue: (p.sold ?? 0) * displayPrice(p, config.pricing) }));
-
-    const catMap = new Map<string, number>();
-    for (const p of products) catMap.set(p.category, (catMap.get(p.category) ?? 0) + (p.sold ?? 0) * displayPrice(p, config.pricing));
-    let cats = [...catMap.entries()].map(([label, value]) => ({ label, value })).filter((c) => c.value > 0).sort((a, b) => b.value - a.value);
-    if (cats.length > 6) {
-      const rest = cats.slice(5).reduce((t, c) => t + c.value, 0);
-      cats = [...cats.slice(0, 5), { label: "Other", value: rest }];
-    }
-    const catTotal = cats.reduce((t, c) => t + c.value, 0);
+      .map((p) => ({ p, units: p.sold ?? 0 }));
 
     const recent = [...orders].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, 6);
 
     return {
-      revenue,
-      aov: billable.length ? revenue / billable.length : 0,
+      totalOrders: orders.length,
+      deliveredCount: delivered.length,
       open,
       productCount: products.length,
-      pinnedCount: products.filter((p) => p.featured).length,
+      liveCount,
+      hiddenCount,
+      pinnedCount,
       months,
       thisMonth,
       change,
       byStatus,
       topProducts,
-      cats,
-      catTotal,
       recent,
     };
-  }, [orders, config.products, config.pricing]);
+  }, [orders, config.products]);
 
   const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <div className="space-y-6">
       {/* Welcome banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#b90064] via-[#d1006f] to-[#e6007e] px-6 py-7 text-white shadow-sm sm:px-8">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-20 right-40 h-40 w-40 rounded-full bg-white/10" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-sm font-medium text-white/75">{today}</p>
-            <h1 className="mt-1 flex items-center gap-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#5c0631] via-[#9b0d55] to-[#d41e74] px-6 py-7 text-white shadow-lg shadow-pink-950/15 sm:px-8 sm:py-8">
+        {/* Ambient glow & decorative accents */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.14]"
+          style={{
+            backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.85) 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-pink-300/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-12 -bottom-20 h-64 w-64 rounded-full border border-white/15" />
+        <div className="pointer-events-none absolute -right-4 -bottom-12 h-44 w-44 rounded-full border border-white/20" />
+        <div className="pointer-events-none absolute right-20 -top-10 h-32 w-32 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-4">
+            {/* Eyebrow chips */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/95 ring-1 ring-white/20 backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" />
+                Store live
+              </span>
+              <span className="inline-flex items-center rounded-full bg-black/15 px-3 py-1 text-xs font-medium text-white/85 ring-1 ring-white/15 backdrop-blur-sm">
+                {today}
+              </span>
+            </div>
+
+            {/* Logo badge + heading */}
+            <div className="flex flex-wrap items-center gap-4">
               {(config.brand.logoImage || config.brand.logoEmoji) && (
-                <span className="inline-flex h-10 w-auto shrink-0 items-center justify-center text-2xl">
-                  <BrandLogo brand={config.brand} />
-                </span>
+                <div className="flex h-14 shrink-0 items-center justify-center rounded-2xl bg-white px-3.5 py-2 shadow-lg shadow-black/15 ring-1 ring-white/60">
+                  <BrandLogo brand={config.brand} blend className="h-10 w-auto object-contain" />
+                </div>
               )}
-              <span>{config.brand.name} dashboard</span>
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-white/80">
-              {s.open.length > 0
-                ? `You have ${s.open.length} order${s.open.length === 1 ? "" : "s"} waiting to be fulfilled.`
-                : "All orders are fulfilled."}
-            </p>
+              <div className="min-w-0">
+                <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-sm sm:text-3xl">
+                  {config.brand.name} dashboard
+                </h1>
+                <p className="mt-1 max-w-xl text-sm text-pink-100/90">
+                  {s.open.length > 0
+                    ? `You have ${s.open.length} open order${s.open.length === 1 ? "" : "s"} and ${s.productCount} product${s.productCount === 1 ? "" : "s"} in your store.`
+                    : `All orders are fulfilled. ${s.productCount} product${s.productCount === 1 ? "" : "s"} in your store.`}
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
             <Link
               href={sectionHref("orders")}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#b90064] shadow-sm hover:bg-pink-50"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-[#8e084b] shadow-lg shadow-black/15 transition-all hover:-translate-y-0.5 hover:bg-pink-50"
             >
               <Icon name="plus" className="w-4 h-4" /> New order
             </Link>
             <Link
               href={sectionHref("products")}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/15 px-4 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/25"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-semibold text-white ring-1 ring-white/30 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/25"
             >
               <Icon name="products" className="w-4 h-4" /> Add product
             </Link>
@@ -220,7 +238,7 @@ export default function DashboardSection() {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/15 px-4 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/25"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-black/15 px-4 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-black/25"
             >
               <Icon name="external" className="w-4 h-4" /> View store
             </a>
@@ -230,39 +248,55 @@ export default function DashboardSection() {
 
       {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Total revenue" value={money(s.revenue)} sub="All orders except cancelled" icon="rupee" href={sectionHref("orders")} accent="#b90064" />
+        <Kpi
+          label="Total orders"
+          value={String(s.totalOrders)}
+          sub={`${s.deliveredCount} delivered`}
+          icon="orders"
+          href={sectionHref("orders")}
+          accent="#b90064"
+        />
         <Kpi
           label="Open orders"
           value={String(s.open.length)}
-          sub={`${orders.length} orders in total`}
-          icon="orders"
+          sub="Pending, paid or processing"
+          icon="alert"
           href={sectionHref("orders")}
           accent="#0ea5e9"
         />
-        <Kpi label="Avg. order value" value={money(s.aov)} sub={`${customers.length} customers`} icon="customers" href={sectionHref("customers")} accent="#8b5cf6" />
         <Kpi
-          label="Products"
+          label="Total products"
           value={String(s.productCount)}
-          sub={`${s.pinnedCount} pinned on home page`}
+          sub={`${s.liveCount} live · ${s.hiddenCount} hidden`}
           icon="products"
           href={sectionHref("products")}
           accent="#10b981"
         />
+        <Kpi
+          label="Pinned products"
+          value={String(s.pinnedCount)}
+          sub="Featured on home page"
+          icon="check"
+          href={sectionHref("products")}
+          accent="#8b5cf6"
+        />
       </div>
 
-      {/* Revenue + pipeline */}
+      {/* Orders chart + pipeline */}
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 px-5 py-4">
             <div>
-              <h3 className="text-sm font-semibold text-stone-900">Revenue</h3>
+              <h3 className="text-sm font-semibold text-stone-900">Orders</h3>
               <p className="mt-0.5 text-xs text-stone-500">Last 6 months, up to {monthLabel(s.thisMonth.key)}</p>
             </div>
             <div className="text-right">
-              <p className="text-xl font-semibold tabular-nums text-stone-900">{money(s.thisMonth.revenue)}</p>
+              <p className="text-xl font-semibold tabular-nums text-stone-900">
+                {s.thisMonth.orders} order{s.thisMonth.orders === 1 ? "" : "s"}
+              </p>
               <p className="text-xs text-stone-500">
                 {s.change === null ? (
-                  `${s.thisMonth.orders} orders this month`
+                  "This month"
                 ) : (
                   <span className={s.change >= 0 ? "font-semibold text-emerald-600" : "font-semibold text-rose-600"}>
                     {s.change >= 0 ? "▲" : "▼"} {Math.abs(s.change).toFixed(0)}% vs last month
@@ -272,7 +306,7 @@ export default function DashboardSection() {
             </div>
           </div>
           <div className="px-5 pb-4 pt-8">
-            <RevenueChart months={s.months} money={money} />
+            <OrdersChart months={s.months} />
           </div>
         </Card>
 
@@ -327,15 +361,22 @@ export default function DashboardSection() {
                     <th className="px-5 py-2.5 font-medium">Customer</th>
                     <th className="hidden px-5 py-2.5 font-medium md:table-cell">Items</th>
                     <th className="hidden px-5 py-2.5 font-medium sm:table-cell">Date</th>
-                    <th className="px-5 py-2.5 font-medium">Status</th>
-                    <th className="px-5 py-2.5 text-right font-medium">Total</th>
+                    <th className="px-5 py-2.5 text-right font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {s.recent.map((o) => (
-                    <tr key={o.id} className="group cursor-pointer hover:bg-stone-50">
+                    <tr
+                      key={o.id}
+                      onClick={() => router.push(`/admin/orders/${o.id}`)}
+                      className="group cursor-pointer hover:bg-stone-50"
+                    >
                       <td className="px-5 py-3">
-                        <Link href={`/admin/orders/${o.id}`} className="flex items-center gap-3">
+                        <Link
+                          href={`/admin/orders/${o.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex items-center gap-3"
+                        >
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink-50 text-xs font-semibold text-[#b90064]">
                             {initials(o.customer)}
                           </span>
@@ -345,16 +386,15 @@ export default function DashboardSection() {
                           </span>
                         </Link>
                       </td>
-                      <td className="hidden max-w-[16rem] px-5 py-3 md:table-cell">
+                      <td className="hidden max-w-[20rem] px-5 py-3 md:table-cell">
                         <span className="block truncate text-stone-600">{o.items || "—"}</span>
                       </td>
                       <td className="hidden whitespace-nowrap px-5 py-3 text-stone-600 sm:table-cell">{formatDate(o.date)}</td>
-                      <td className="px-5 py-3">
+                      <td className="px-5 py-3 text-right">
                         <Badge tone={STATUS_TONE[o.status] ?? "neutral"} dot>
                           {o.status}
                         </Badge>
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums">{money(o.total)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -364,62 +404,37 @@ export default function DashboardSection() {
         </Card>
       </div>
 
-      {/* Best sellers + categories */}
-      <div className="grid gap-6 xl:grid-cols-2">
+      {/* Best sellers */}
+      <div>
         <Card>
           <CardHeader title="Best sellers" description="By units sold" />
           {s.topProducts.length === 0 ? (
             <EmptyState icon="products" title="No sales yet" />
           ) : (
             <ul className="divide-y divide-stone-100">
-              {s.topProducts.map(({ p, units, revenue }, i) => (
+              {s.topProducts.map(({ p, units }, i) => (
                 <li key={p.id} className="flex items-center gap-4 px-5 py-3">
                   <span className="w-5 text-center text-sm font-semibold text-stone-400">{i + 1}</span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image} alt="" className="h-11 w-11 rounded-lg border border-stone-100 object-cover" />
+                  {p.image ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={p.image} alt="" className="h-11 w-11 rounded-lg border border-stone-100 object-cover" />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-100 bg-stone-50 text-xs text-stone-400">
+                      —
+                    </span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-stone-900">{p.name}</p>
                     <div className="mt-1.5 h-1.5 rounded-full bg-stone-100">
                       <div className="h-1.5 rounded-full bg-[#b90064]" style={{ width: `${(units / s.topProducts[0].units) * 100}%` }} />
                     </div>
                   </div>
-                  <div className="w-28 text-right">
+                  <div className="w-24 text-right">
                     <p className="text-sm font-semibold tabular-nums text-stone-900">{units.toLocaleString("en-IN")} sold</p>
-                    <p className="text-xs tabular-nums text-stone-500">{money(revenue)}</p>
                   </div>
                 </li>
               ))}
             </ul>
-          )}
-        </Card>
-
-        <Card>
-          <CardHeader title="Sales by category" description="Units sold × current price" />
-          {s.cats.length === 0 ? (
-            <EmptyState icon="dashboard" title="No category sales yet" />
-          ) : (
-            <div className="space-y-5 p-5">
-              <div className="flex h-4 overflow-hidden rounded-full">
-                {s.cats.map((c, i) => (
-                  <div
-                    key={c.label}
-                    title={`${c.label}: ${money(c.value)}`}
-                    style={{ width: `${(c.value / s.catTotal) * 100}%`, background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }}
-                    className="border-r-2 border-white last:border-r-0"
-                  />
-                ))}
-              </div>
-              <ul className="space-y-2.5">
-                {s.cats.map((c, i) => (
-                  <li key={c.label} className="flex items-center gap-3 text-sm">
-                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />
-                    <span className="flex-1 text-stone-700">{c.label}</span>
-                    <span className="w-12 text-right tabular-nums text-stone-400">{((c.value / s.catTotal) * 100).toFixed(0)}%</span>
-                    <span className="w-28 text-right font-semibold tabular-nums text-stone-900">{money(c.value)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           )}
         </Card>
       </div>

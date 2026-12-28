@@ -64,7 +64,7 @@ export default function OrderDetailsClient({ id }: { id: string }) {
   };
 
   return (
-    <div className="space-y-6 print:space-y-4">
+    <div className="min-w-0 max-w-full space-y-5 sm:space-y-6 print:space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link
@@ -78,7 +78,6 @@ export default function OrderDetailsClient({ id }: { id: string }) {
             <Badge tone={STATUS_TONE[saved.status] ?? "neutral"} dot>
               {saved.status}
             </Badge>
-            <Badge>{saved.type}</Badge>
           </div>
           <p className="mt-1 text-sm text-stone-500">
             Placed {formatDate(saved.date)} at {saved.time || "—"}
@@ -107,28 +106,36 @@ export default function OrderDetailsClient({ id }: { id: string }) {
       )}
 
       {form.status !== "Cancelled" && (
-        <Card className="px-5 py-4 print:hidden">
-          <ol className="flex items-center">
+        <Card className="overflow-x-auto px-3 py-4 sm:px-5 print:hidden">
+          <ol className="flex min-w-0 items-start justify-between">
             {TIMELINE.map((s, i) => {
               const done = stepIndex >= i;
               return (
-                <li key={s} className="flex flex-1 items-center last:flex-none">
+                <li key={s} className="flex min-w-0 flex-1 items-center last:flex-none">
                   <button
                     type="button"
                     onClick={() => set({ status: s })}
-                    className="flex flex-col items-center gap-1.5"
+                    className="flex shrink-0 flex-col items-center gap-1"
                     title={`Mark as ${s}`}
                   >
                     <span
-                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
+                      className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold sm:h-7 sm:w-7 sm:text-xs ${
                         done ? "bg-[#b90064] text-white" : "bg-stone-100 text-stone-400"
                       }`}
                     >
-                      {done ? <Icon name="check" className="w-3.5 h-3.5" /> : i + 1}
+                      {done ? <Icon name="check" className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : i + 1}
                     </span>
-                    <span className={`text-xs ${done ? "font-medium text-stone-900" : "text-stone-400"}`}>{s}</span>
+                    <span className={`whitespace-nowrap text-[10px] sm:text-xs ${done ? "font-medium text-stone-900" : "text-stone-400"}`}>
+                      {s}
+                    </span>
                   </button>
-                  {i < TIMELINE.length - 1 && <span className={`mx-2 mb-5 h-0.5 flex-1 ${stepIndex > i ? "bg-[#b90064]" : "bg-stone-200"}`} />}
+                  {i < TIMELINE.length - 1 && (
+                    <span
+                      className={`mx-1 mb-4 h-0.5 min-w-[6px] flex-1 sm:mx-2 sm:mb-5 ${
+                        stepIndex > i ? "bg-[#b90064]" : "bg-stone-200"
+                      }`}
+                    />
+                  )}
                 </li>
               );
             })}
@@ -136,46 +143,48 @@ export default function OrderDetailsClient({ id }: { id: string }) {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
+      <div className="grid min-w-0 gap-5 sm:gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-2">
+          <Card className="overflow-hidden">
             <CardHeader title="Items" />
             {hasLines ? (
               <ul className="divide-y divide-stone-100">
                 {form.lineItems.map((li, i) => {
                   const product = config.products.find((p) => p.id === li.productId);
                   return (
-                    <li key={i} className="flex items-center gap-4 px-5 py-3">
+                    <li key={i} className="flex min-w-0 items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">
                       {product ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.image} alt="" className="h-12 w-12 rounded-lg border border-stone-100 object-cover" />
+                        <img src={product.image} alt="" className="h-11 w-11 shrink-0 rounded-lg border border-stone-100 object-cover sm:h-12 sm:w-12" />
                       ) : (
-                        <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-stone-100 text-stone-400">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-400 sm:h-12 sm:w-12">
                           <Icon name="products" className="w-5 h-5" />
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-stone-900">{li.productName}</p>
+                        <p className="truncate text-sm font-medium text-stone-900 sm:text-base">{li.productName}</p>
                         <p className="text-xs text-stone-500">
                           {formatMoney(li.price, sym)} × {li.quantity}
                         </p>
                       </div>
-                      <span className="font-semibold tabular-nums">{formatMoney(li.price * li.quantity, sym)}</span>
+                      <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-stone-900 sm:text-base">
+                        {formatMoney(li.price * li.quantity, sym)}
+                      </span>
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <div className="p-5">
+              <div className="p-4 sm:p-5">
                 <Field label="Items description" hint="This order was recorded without individual products.">
                   <Textarea rows={3} value={form.items} onChange={(e) => set({ items: e.target.value })} />
                 </Field>
               </div>
             )}
-            <div className="flex items-center justify-between border-t border-stone-100 bg-stone-50/60 px-5 py-3">
+            <div className="flex items-center justify-between gap-3 border-t border-stone-100 bg-stone-50/60 px-4 py-3 sm:px-5">
               <span className="text-sm font-semibold text-stone-700">Total</span>
               {hasLines ? (
-                <span className="text-lg font-semibold tabular-nums">{formatMoney(form.total, sym)}</span>
+                <span className="shrink-0 whitespace-nowrap text-lg font-semibold tabular-nums">{formatMoney(form.total, sym)}</span>
               ) : (
                 <div className="flex items-center gap-1">
                   <span className="text-stone-500">{sym}</span>
@@ -191,9 +200,9 @@ export default function OrderDetailsClient({ id }: { id: string }) {
             </div>
           </Card>
 
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader title="Delivery" />
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
+            <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
               <Field label="Address" className="sm:col-span-2">
                 <Textarea rows={3} value={form.address} onChange={(e) => set({ address: e.target.value })} />
               </Field>
@@ -207,10 +216,10 @@ export default function OrderDetailsClient({ id }: { id: string }) {
           </Card>
         </div>
 
-        <div className="space-y-6">
-          <Card>
+        <div className="min-w-0 space-y-5 sm:space-y-6">
+          <Card className="overflow-hidden">
             <CardHeader title="Status" />
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-4 sm:p-5">
               <Field label="Order status">
                 <Select value={form.status} onChange={(e) => set({ status: e.target.value })}>
                   {ORDER_STATUSES.map((s) => (
@@ -218,18 +227,12 @@ export default function OrderDetailsClient({ id }: { id: string }) {
                   ))}
                 </Select>
               </Field>
-              <Field label="Source">
-                <Select value={form.type} onChange={(e) => set({ type: e.target.value as MockOrder["type"] })}>
-                  <option>Manual</option>
-                  <option>Enquiry</option>
-                </Select>
-              </Field>
             </div>
           </Card>
 
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader title="Customer" />
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-4 sm:p-5">
               <Field label="Name">
                 <Input value={form.customer} onChange={(e) => set({ customer: e.target.value })} />
               </Field>

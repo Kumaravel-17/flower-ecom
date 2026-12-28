@@ -24,7 +24,7 @@ export default function AtelierStory() {
   if (!hasStory) return null;
 
   return (
-    <section className="py-14 sm:py-24 bg-white border-y border-[#f0e2e8]">
+    <section id="our-story" className="scroll-mt-20 py-14 sm:py-24 bg-white border-y border-[#f0e2e8]">
       <div className={BANNER_STYLES.container}>
         {/* Top split: editorial photo + rich story */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -62,7 +62,7 @@ export default function AtelierStory() {
               </span>
             )}
 
-            <h2 className="font-eb-garamond text-[30px] leading-[36px] sm:text-[46px] sm:leading-[52px] tracking-tight text-[#1c1b1b]">
+            <h2 className={BANNER_STYLES.sectionTitle}>
               {story.titleBefore}{" "}
               {story.titleItalic && (
                 <span className="italic text-[var(--site-primary,#db2777)]">{story.titleItalic}</span>
@@ -70,7 +70,7 @@ export default function AtelierStory() {
               {story.titleAfter}
             </h2>
 
-            <div className="space-y-4 font-dm-sans text-[16px] leading-[27px] text-[#5a3f47] max-w-2xl">
+            <div className={`space-y-4 ${BANNER_STYLES.description} max-w-2xl`}>
               {story.paragraph1 && <p>{story.paragraph1}</p>}
               {story.paragraph2 && <p>{story.paragraph2}</p>}
             </div>
@@ -115,10 +115,10 @@ export default function AtelierStory() {
                   <span className="font-eb-garamond italic text-3xl text-[var(--site-primary,#db2777)] block mb-3">
                     {item.step}
                   </span>
-                  <h3 className="font-eb-garamond text-[22px] font-medium text-[#1c1b1b] mb-2">
+                  <h3 className={`${BANNER_STYLES.cardTitle} mb-2`}>
                     {item.title}
                   </h3>
-                  <p className="font-dm-sans text-sm leading-relaxed text-[#5a3f47]">
+                  <p className={BANNER_STYLES.cardDescription}>
                     {item.desc}
                   </p>
                 </div>

@@ -16,6 +16,7 @@ export interface SiteDesign {
 export interface SiteBrand {
   logoEmoji: string;
   logoImage: string;
+  footerLogoImage: string;
   favicon: string;
   name: string;
   tagline: string;
@@ -153,6 +154,7 @@ export interface SiteFooterConfig {
 
 export interface CartConfig {
   title: string;
+  description: string;
   emptyMessage: string;
   emptyCta: string;
   subtotalLabel: string;
@@ -300,6 +302,7 @@ export function createEmptySiteConfig(): SiteConfig {
     brand: {
       logoEmoji: "",
       logoImage: "",
+      footerLogoImage: "",
       favicon: "",
       name: "",
       tagline: "",
@@ -411,6 +414,7 @@ export function createEmptySiteConfig(): SiteConfig {
     },
     cart: {
       title: "",
+      description: "",
       emptyMessage: "",
       emptyCta: "",
       subtotalLabel: "",

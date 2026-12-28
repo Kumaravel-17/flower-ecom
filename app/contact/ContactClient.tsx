@@ -1,13 +1,52 @@
 "use client";
 
 import Image from "next/image";
+import { useState, type FormEvent } from "react";
 import Reveal from "../components/Reveal";
+import { contactApi } from "../lib/api";
 import { BANNER_STYLES } from "../lib/bannerStyles";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
 export default function ContactClient() {
   const { config } = useSiteConfig();
   const { contact } = config;
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    if (!name.trim()) return setError("Please enter your name.");
+    if (!email.trim()) return setError("Please enter your email address.");
+    if (!message.trim()) return setError("Please enter your message.");
+
+    setSubmitting(true);
+    try {
+      const res = await contactApi.send({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+      setSuccess(res.message || "Your message has been sent. We'll get back to you soon.");
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send your message. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="bg-[#FFF0F5]">
@@ -50,14 +89,14 @@ export default function ContactClient() {
       </section>
 
       {/* Contact Form & Info */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+      <section className={`${BANNER_STYLES.container} py-14 lg:py-20`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           {/* Form */}
           <Reveal variant="left" className="lg:col-span-7 ambient-card rounded-xl p-8 md:p-10 lg:p-12 h-full flex flex-col">
             {contact.formTitle && (
-              <h2 className="font-eb-garamond text-3xl text-gray-900 mb-8">{contact.formTitle}</h2>
+              <h2 className={`${BANNER_STYLES.sectionTitle} mb-8`}>{contact.formTitle}</h2>
             )}
-            <form className="space-y-6 flex-1 flex flex-col" action="#" method="post">
+            <form className="space-y-6 flex-1 flex flex-col" onSubmit={(e) => void handleSubmit(e)}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label htmlFor="contact-name" className="text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -67,6 +106,9 @@ export default function ContactClient() {
                     id="contact-name"
                     name="name"
                     type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
                     className="w-full rounded-lg border border-pink-100 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#e6007e]/35 focus:border-[#b90064]/40"
                   />
@@ -79,6 +121,9 @@ export default function ContactClient() {
                     id="contact-email"
                     name="email"
                     type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="hello@example.com"
                     className="w-full rounded-lg border border-pink-100 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#e6007e]/35 focus:border-[#b90064]/40"
                   />
@@ -92,6 +137,8 @@ export default function ContactClient() {
                   id="contact-subject"
                   name="subject"
                   type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
                   placeholder="Inquiry subject"
                   className="w-full rounded-lg border border-pink-100 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#e6007e]/35 focus:border-[#b90064]/40"
                 />
@@ -104,15 +151,31 @@ export default function ContactClient() {
                   id="contact-message"
                   name="message"
                   rows={5}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us about your request..."
                   className="w-full rounded-lg border border-pink-100 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#e6007e]/35 focus:border-[#b90064]/40 resize-none"
                 />
               </div>
+
+              {error && (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+                  {error}
+                </p>
+              )}
+              {success && (
+                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+                  {success}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="btn-sheen self-start mt-auto rounded-full bg-[var(--site-primary,#db2777)] text-white px-8 py-3.5 text-sm font-semibold tracking-wide hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] transition-all shadow-md shadow-pink-600/20"
+                disabled={submitting}
+                className="btn-sheen self-start mt-auto rounded-full bg-[var(--site-primary,#db2777)] text-white px-7 py-3 text-sm font-semibold tracking-wide hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-all shadow-md shadow-pink-600/20"
               >
-                {contact.submitLabel || "Send message"}
+                {submitting ? "Sending…" : contact.submitLabel || "Send message"}
               </button>
             </form>
           </Reveal>
@@ -122,7 +185,7 @@ export default function ContactClient() {
             <div className="ambient-card rounded-xl p-8 md:p-10 h-full flex flex-col justify-between">
               <div>
                 {contact.sidebarTitle && (
-                  <h3 className="font-eb-garamond text-2xl text-[#b90064] mb-6">{contact.sidebarTitle}</h3>
+                  <h3 className={`${BANNER_STYLES.cardTitle} text-[#b90064] mb-6`}>{contact.sidebarTitle}</h3>
                 )}
                 <div className="space-y-8">
                   {(contact.addressLine1 || contact.addressLine2) && (
@@ -140,7 +203,7 @@ export default function ContactClient() {
                       </span>
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1">{contact.addressLabel}</p>
-                        <p className="text-sm text-gray-600 leading-relaxed">
+                        <p className={BANNER_STYLES.cardDescription}>
                           {contact.addressLine1}
                           {contact.addressLine2 && (
                             <>
@@ -167,7 +230,7 @@ export default function ContactClient() {
                       </span>
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-gray-800 mb-1">{contact.phoneLabel}</p>
-                        <p className="text-sm text-gray-600">{contact.phone}</p>
+                        <p className={BANNER_STYLES.cardDescription}>{contact.phone}</p>
                       </div>
                     </div>
                   )}
@@ -222,7 +285,7 @@ export default function ContactClient() {
       {/* Footer CTA */}
       {(contact.footerCtaPrefix || contact.footerCtaLabel) && (
         <section className="bg-pink-50/80 py-8 border-y border-pink-100/80">
-          <div className="max-w-6xl mx-auto px-4 text-center">
+          <div className={`${BANNER_STYLES.container} text-center`}>
             <p className="text-sm sm:text-base text-gray-600 italic">
               {contact.footerCtaPrefix}{" "}
               {contact.footerCtaLabel && (

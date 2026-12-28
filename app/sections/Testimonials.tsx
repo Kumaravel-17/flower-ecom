@@ -9,7 +9,7 @@ export default function Testimonials() {
   const { testimonialsSection, testimonials } = config;
 
   return (
-    <section className="py-16 sm:py-24 bg-white border-t border-[#f2e6eb]">
+    <section id="testimonials" className="scroll-mt-20 py-16 sm:py-24 bg-white border-t border-[#f2e6eb]">
       <div className={BANNER_STYLES.container}>
         <Reveal className="text-center mb-14 space-y-2.5">
           <span className={BANNER_STYLES.sectionEyebrow}>{testimonialsSection.eyebrow}</span>
@@ -26,7 +26,7 @@ export default function Testimonials() {
                 >
                   “
                 </span>
-                <p className="font-eb-garamond italic text-[20px] leading-[30px] text-[#1c1b1b] mb-7 flex-1">
+                <p className={`${BANNER_STYLES.cardDescription} italic text-[#1c1b1b] mb-7 flex-1`}>
                   {t.text}
                 </p>
                 <div className="flex items-center gap-3 pt-5 border-t border-[#efe2e8]">

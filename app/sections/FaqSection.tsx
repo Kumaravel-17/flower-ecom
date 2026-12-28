@@ -13,7 +13,7 @@ export default function FaqSection() {
   if (!faq.title && !faq.image && faq.items.length === 0) return null;
 
   return (
-    <section className="py-16 sm:py-24 bg-[#fcf9f8] border-t border-[#f2e6eb]">
+    <section id="faq" className="scroll-mt-20 py-16 sm:py-24 bg-[#fcf9f8] border-t border-[#f2e6eb]">
       <div className={BANNER_STYLES.container}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left side image */}
@@ -71,7 +71,7 @@ export default function FaqSection() {
                         aria-expanded={isOpen}
                         className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-7 sm:py-5"
                       >
-                        <span className="font-eb-garamond text-[18px] sm:text-[23px] font-medium leading-snug text-[#1c1b1b]">
+                        <span className={`${BANNER_STYLES.cardTitle} leading-snug`}>
                           {item.question}
                         </span>
                         <span
@@ -99,7 +99,7 @@ export default function FaqSection() {
                         }`}
                       >
                         <div className="overflow-hidden">
-                          <p className="px-5 pb-5 sm:px-7 sm:pb-6 font-dm-sans text-[14px] sm:text-[15px] leading-relaxed text-[#5a3f47]">
+                          <p className={`px-5 pb-5 sm:px-7 sm:pb-6 ${BANNER_STYLES.cardDescription}`}>
                             {item.answer}
                           </p>
                         </div>

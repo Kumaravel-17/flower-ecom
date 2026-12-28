@@ -184,7 +184,7 @@ export default function HeroBanner() {
         <div className="lg:col-span-6 space-y-6">
           <div
             className={`${BANNER_STYLES.eyebrow} hero-enter`}
-            style={{ backgroundColor: `${design.accent}14`, color: design.accent, animationDelay: "60ms" }}
+            style={{ animationDelay: "60ms" }}
           >
             {h.tagline}
           </div>

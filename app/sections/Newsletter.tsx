@@ -42,7 +42,7 @@ export default function Newsletter() {
               />
               <button
                 type="submit"
-                className="btn-sheen font-dm-sans font-semibold px-7 py-3.5 rounded-full text-sm text-white transition-all duration-300 whitespace-nowrap hover:-translate-y-0.5 hover:brightness-110 active:scale-95"
+                className="btn-sheen font-dm-sans font-semibold px-7 py-3 rounded-full text-sm text-white transition-all duration-300 whitespace-nowrap hover:-translate-y-0.5 hover:brightness-110 active:scale-95"
                 style={{ backgroundColor: design.primary }}
               >
                 {subscribed ? "Subscribed ✓" : newsletter.buttonLabel}

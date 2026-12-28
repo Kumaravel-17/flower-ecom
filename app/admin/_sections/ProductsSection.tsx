@@ -16,6 +16,7 @@ import {
   Input,
   Modal,
   PageHeader,
+  Pagination,
   SearchInput,
   Select,
   useToast,
@@ -188,6 +189,8 @@ export default function ProductsSection() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [visibilityFilter, setVisibilityFilter] = useState<"all" | "hidden" | "pinned">("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [togglingPrice, setTogglingPrice] = useState(false);
   const [editing, setEditing] = useState<ProductDraft | null>(null);
   const sym = config.pricing.currencySymbol;
@@ -240,6 +243,14 @@ export default function ProductsSection() {
       return !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
     });
   }, [products, query, category, visibilityFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = visible.length === 0 ? 0 : (safePage - 1) * pageSize;
+  const paginated = useMemo(
+    () => visible.slice(startIndex, startIndex + pageSize),
+    [visible, startIndex, pageSize],
+  );
 
   const openNew = () =>
     setEditing({
@@ -352,7 +363,15 @@ export default function ProductsSection() {
 
       <Card>
         <div className="flex flex-col gap-3 border-b border-stone-100 p-4 md:flex-row md:items-center">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search products…" className="md:flex-1" />
+          <SearchInput
+            value={query}
+            onChange={(val) => {
+              setQuery(val);
+              setPage(1);
+            }}
+            placeholder="Search products…"
+            className="md:flex-1"
+          />
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 text-xs font-medium text-stone-700 hover:bg-stone-100">
               <input
@@ -364,7 +383,15 @@ export default function ProductsSection() {
               />
               Show prices
             </label>
-            <Select value={category} onChange={(e) => setCategory(e.target.value)} className="md:w-44" aria-label="Category">
+            <Select
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
+              className="md:w-44"
+              aria-label="Category"
+            >
               <option value="All">All categories</option>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
@@ -372,7 +399,10 @@ export default function ProductsSection() {
             </Select>
             <Select
               value={visibilityFilter}
-              onChange={(e) => setVisibilityFilter(e.target.value as typeof visibilityFilter)}
+              onChange={(e) => {
+                setVisibilityFilter(e.target.value as typeof visibilityFilter);
+                setPage(1);
+              }}
               className="md:w-40"
               aria-label="Filter"
             >
@@ -405,7 +435,7 @@ export default function ProductsSection() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {visible.map((p) => (
+                {paginated.map((p) => (
                     <tr key={p.id} className={`hover:bg-stone-50/70 ${p.active === false ? "opacity-60" : ""}`}>
                       <td className="px-4 py-3">
                         <button type="button" onClick={() => openEdit(p)} className="flex items-center gap-3 text-left">
@@ -469,9 +499,14 @@ export default function ProductsSection() {
             </table>
           </div>
         )}
-        <div className="border-t border-stone-100 px-4 py-3 text-xs text-stone-500">
-          Showing {visible.length} of {products.length} products
-        </div>
+        <Pagination
+          total={visible.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="product"
+        />
       </Card>
 
       {editing && (

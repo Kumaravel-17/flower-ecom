@@ -73,16 +73,7 @@ function Reveal({
 ══════════════════════════════════════════════════════════════════════════════ */
 export default function AboutPage() {
   const { config } = useSiteConfig();
-  const [subscribed, setSubscribed] = useState(false);
-  const [email, setEmail] = useState("");
   const [heroLoaded, setHeroLoaded] = useState(false);
-
-  function handleSubscribe() {
-    if (email.includes("@")) {
-      setSubscribed(true);
-      setEmail("");
-    }
-  }
 
   const { about } = config;
 
@@ -119,7 +110,7 @@ export default function AboutPage() {
         >
           {about.heroEyebrow && (
             <span
-              className={`${BANNER_STYLES.eyebrow} bg-white/85`}
+              className={BANNER_STYLES.eyebrow}
               style={{ animation: "fadeUp 0.9s 0.15s ease both", opacity: 0 }}
             >
               {about.heroEyebrow}
@@ -144,22 +135,12 @@ export default function AboutPage() {
             </p>
           )}
         </div>
-
-        <div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
-          style={{ animation: "bounce 2s ease infinite" }}
-          aria-hidden
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M6 9l6 6 6-6" stroke="#1c1b1b" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
       </section>
 
       {/* ── STATS ────────────────────────────────────────────────────────── */}
       {about.stats.length > 0 && (
         <section className="py-12 bg-white border-b border-[#efe2e8]">
-          <div className="max-w-5xl mx-auto px-6">
+          <div className={BANNER_STYLES.container}>
             <div className="grid grid-cols-3 gap-6 text-center divide-x divide-[#f0e2e8]">
               {about.stats.map((s) => (
                 <div key={s.label} className="px-2">
@@ -178,8 +159,8 @@ export default function AboutPage() {
 
       {/* ── MISSION & VISION ─────────────────────────────────────────────── */}
       {(about.missionTitleBefore || about.missionP1 || about.missionImage) && (
-        <section className="py-20 md:py-28 bg-[#fcf9f8] relative overflow-hidden">
-          <div className="max-w-5xl mx-auto px-6">
+        <section id="mission" className="scroll-mt-20 py-20 md:py-28 bg-[#fcf9f8] relative overflow-hidden">
+          <div className={BANNER_STYLES.container}>
             <div className="grid md:grid-cols-12 gap-12 md:gap-16 items-center">
               <Reveal className="md:col-span-5 relative">
                 <div className="rounded-t-[180px] rounded-b-2xl border border-[#e8d5dd] bg-white p-2.5">
@@ -207,14 +188,14 @@ export default function AboutPage() {
                 {about.missionEyebrow && (
                   <span className={BANNER_STYLES.sectionEyebrow}>{about.missionEyebrow}</span>
                 )}
-                <h2 className="font-eb-garamond text-4xl sm:text-5xl md:text-[54px] text-[#1c1b1b] leading-[1.1] tracking-tight">
+                <h2 className={BANNER_STYLES.sectionTitle}>
                   {about.missionTitleBefore}{" "}
                   {about.missionTitleItalic && (
                     <span className="italic text-[#b90064]">{about.missionTitleItalic}</span>
                   )}{" "}
                   {about.missionTitleAfter}
                 </h2>
-                <div className="space-y-4 font-dm-sans text-[#5a3f47] text-[16px] leading-[28px]">
+                <div className={`space-y-4 ${BANNER_STYLES.description}`}>
                   {about.missionP1 && <p>{about.missionP1}</p>}
                   {about.missionP2 && <p>{about.missionP2}</p>}
                 </div>
@@ -232,8 +213,8 @@ export default function AboutPage() {
 
       {/* ── OUR ROOTS ────────────────────────────────────────────────────── */}
       {(about.rootsTitle || about.rootsP1 || about.rootsImage) && (
-        <section className="py-20 md:py-28 bg-white border-y border-[#f0e2e8]">
-          <div className="max-w-5xl mx-auto px-6">
+        <section id="roots" className="scroll-mt-20 py-20 md:py-28 bg-white border-y border-[#f0e2e8]">
+          <div className={BANNER_STYLES.container}>
             <div className="grid md:grid-cols-2 gap-14 md:gap-20 items-center">
 
               <Reveal className="order-2 md:order-1 space-y-5">
@@ -243,7 +224,7 @@ export default function AboutPage() {
                 {about.rootsTitle && (
                   <h2 className={`${BANNER_STYLES.sectionTitle} mb-4`}>{about.rootsTitle}</h2>
                 )}
-                <div className="space-y-5 font-dm-sans text-[#5a3f47] text-[15px] leading-[27px]">
+                <div className={`space-y-5 ${BANNER_STYLES.description}`}>
                   {about.rootsP1 && (
                     <p className="first-letter:text-5xl first-letter:font-eb-garamond first-letter:italic first-letter:text-[#b90064] first-letter:float-left first-letter:mr-3 first-letter:leading-none">{about.rootsP1}</p>
                   )}
@@ -286,8 +267,8 @@ export default function AboutPage() {
 
       {/* ── VALUES ───────────────────────────────────────────────────────── */}
       {(about.values.length > 0 || about.farmTitle) && (
-        <section className="py-20 md:py-24 bg-[#f8eff3]">
-          <div className="max-w-5xl mx-auto px-6">
+        <section id="values" className="scroll-mt-20 py-20 md:py-24 bg-[#f8eff3]">
+          <div className={BANNER_STYLES.container}>
 
             {(about.valuesEyebrow || about.valuesTitle) && (
               <Reveal className="text-center mb-14 space-y-2.5">
@@ -308,8 +289,8 @@ export default function AboutPage() {
                       <div className="w-12 h-12 rounded-full bg-[#f9eff3] border border-[#f0e0e7] flex items-center justify-center text-xl mb-5" aria-hidden>
                         {v.icon}
                       </div>
-                      <h3 className="font-eb-garamond text-2xl font-medium text-[#1c1b1b] mb-3">{v.title}</h3>
-                      <p className="font-dm-sans text-[#5a3f47] text-sm leading-relaxed">{v.text}</p>
+                      <h3 className={`${BANNER_STYLES.cardTitle} mb-3`}>{v.title}</h3>
+                      <p className={BANNER_STYLES.cardDescription}>{v.text}</p>
                     </div>
                   </Reveal>
                 ))}
@@ -318,7 +299,7 @@ export default function AboutPage() {
 
             {about.farmTitle && (
               <Reveal delay={150} className="mt-8">
-                <div className="bg-[#181115] rounded-2xl p-8 sm:p-10 flex flex-col sm:flex-row gap-7 items-center border border-white/10 ambient-shadow">
+                <div id="craft" className="scroll-mt-24 bg-[#181115] rounded-2xl p-8 sm:p-10 flex flex-col sm:flex-row gap-7 items-center border border-white/10 ambient-shadow">
                   {about.farmImage && (
                     <div className="w-20 h-20 shrink-0 rounded-full overflow-hidden border-2 border-[#f48bb6]/50 relative">
                       <Image
@@ -336,9 +317,9 @@ export default function AboutPage() {
                         {about.farmEyebrow}
                       </p>
                     )}
-                    <h3 className="font-eb-garamond italic text-3xl text-white mb-2">{about.farmTitle}</h3>
+                    <h3 className={`${BANNER_STYLES.sectionTitle} text-white mb-2`}>{about.farmTitle}</h3>
                     {about.farmDescription && (
-                      <p className="font-dm-sans text-[#d9c7cf] text-sm leading-relaxed max-w-lg">
+                      <p className={`${BANNER_STYLES.cardDescription} text-[#d9c7cf] max-w-lg`}>
                         {about.farmDescription}
                       </p>
                     )}
@@ -353,8 +334,8 @@ export default function AboutPage() {
 
       {/* ── TEAM ─────────────────────────────────────────────────────────── */}
       {about.team.length > 0 && (
-        <section className="py-20 md:py-24 bg-[#fcf9f8]">
-          <div className="max-w-5xl mx-auto px-6">
+        <section id="team" className="scroll-mt-20 py-20 md:py-24 bg-[#fcf9f8]">
+          <div className={BANNER_STYLES.container}>
 
             {(about.teamEyebrow || about.teamTitle) && (
               <Reveal className="text-center mb-14 space-y-2.5">
@@ -389,11 +370,11 @@ export default function AboutPage() {
                       <p className="font-dm-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-[#b90064] mb-1.5">
                         {person.role}
                       </p>
-                      <h4 className="font-eb-garamond text-[24px] leading-[30px] font-medium text-[#1c1b1b]">
+                      <h4 className={BANNER_STYLES.cardTitle}>
                         {person.name}
                       </h4>
                       <span className="mx-auto my-3 block h-px w-8 bg-[#e5cfd8]" aria-hidden />
-                      <p className="font-eb-garamond italic text-[15px] leading-[22px] text-[#5a3f47]">
+                      <p className={`${BANNER_STYLES.cardDescription} italic`}>
                         &ldquo;{person.quote}&rdquo;
                       </p>
                     </div>
@@ -405,70 +386,11 @@ export default function AboutPage() {
         </section>
       )}
 
-      {/* ── CTA / NEWSLETTER ─────────────────────────────────────────────── */}
-      {(about.ctaTitle || about.ctaDescription) && (
-        <section className="py-20 bg-[#f8eff3] border-t border-[#eedde4]">
-          <div className="max-w-2xl mx-auto px-6">
-            <Reveal>
-              <div className="bg-white/85 backdrop-blur-sm rounded-3xl p-10 md:p-14 border border-[#eedde4] text-center ambient-shadow">
-                {about.ctaEyebrow && (
-                  <span className={`${BANNER_STYLES.sectionEyebrow} mb-3`}>
-                    {about.ctaEyebrow}
-                  </span>
-                )}
-                {about.ctaTitle && (
-                  <h2 className={`${BANNER_STYLES.sectionTitle} mb-3`}>{about.ctaTitle}</h2>
-                )}
-                {about.ctaDescription && (
-                  <p className="font-dm-sans text-[#5a3f47] text-sm leading-relaxed mb-8 max-w-sm mx-auto">
-                    {about.ctaDescription}
-                  </p>
-                )}
-
-                {subscribed ? (
-                  <div
-                    className="flex items-center justify-center gap-2 text-emerald-700 font-medium"
-                    style={{ animation: "fadeUp 0.5s ease" }}
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                      <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    {about.ctaSuccessMessage}
-                  </div>
-                ) : (
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <input
-                      type="email"
-                      placeholder="Your email address"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleSubscribe()}
-                      className="flex-1 rounded-full border border-[#e5cfd8] bg-white px-5 py-3 text-sm focus:outline-none focus:border-[#b90064] text-[#1c1b1b] placeholder:text-[#9b848b]"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleSubscribe}
-                      className="rounded-full bg-[var(--site-primary,#db2777)] text-white text-sm font-semibold px-8 py-3 hover:brightness-110 active:scale-[0.97] transition-all duration-200"
-                    >
-                      {about.ctaButtonLabel}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
       {/* ── KEYFRAMES ────────────────────────────────────────────────────── */}
       <style jsx global>{`
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(20px); }
           to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes bounce {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50%       { transform: translateX(-50%) translateY(6px); }
         }
       `}</style>
 

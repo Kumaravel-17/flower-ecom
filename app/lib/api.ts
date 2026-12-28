@@ -310,6 +310,57 @@ export const ordersApi = {
     }),
 };
 
+/* ─── Contact enquiry ────────────────────────────────────────────────────── */
+
+export interface ContactEnquiryPayload {
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+}
+
+export type EnquiryStatus = "New" | "Read" | "Replied";
+
+export interface ApiContactEnquiry {
+  _id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: EnquiryStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export const contactApi = {
+  send: (payload: ContactEnquiryPayload) =>
+    request<{ success: boolean; message: string; data?: ApiContactEnquiry }>("/api/contact", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+};
+
+export const enquiriesApi = {
+  adminList: (params?: { status?: string; search?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== "All") qs.set("status", params.status);
+    if (params?.search) qs.set("search", params.search);
+    const suffix = qs.toString();
+    return request<{ success: boolean; data: ApiContactEnquiry[] }>(
+      `/api/admin/enquiries${suffix ? `?${suffix}` : ""}`
+    );
+  },
+  updateStatus: (id: string, status: EnquiryStatus) =>
+    request<{ success: boolean; data: ApiContactEnquiry }>(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+  remove: (id: string) =>
+    request<{ success: boolean }>(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+};
+
 /* ─── Uploads (Cloudinary + DB) ──────────────────────────────────────────── */
 
 export const uploadApi = {

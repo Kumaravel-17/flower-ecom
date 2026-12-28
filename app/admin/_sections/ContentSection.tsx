@@ -135,11 +135,16 @@ function BrandGroup() {
           <TextField label="Store name" value={config.brand.name} onChange={(name) => patch("brand", { name })} />
           <TextField label="Tagline" value={config.brand.tagline} onChange={(tagline) => patch("brand", { tagline })} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <ImageField
             label="Logo image"
             value={config.brand.logoImage ?? ""}
             onChange={(logoImage) => patch("brand", { logoImage })}
+          />
+          <ImageField
+            label="Footer logo image"
+            value={config.brand.footerLogoImage ?? ""}
+            onChange={(footerLogoImage) => patch("brand", { footerLogoImage })}
           />
           <ImageField
             label="Favicon"
@@ -543,9 +548,10 @@ function CartGroup() {
       k="cart"
       fields={[
         { key: "title", label: "Page title" },
+        { key: "description", label: "Page description", multiline: true },
         { key: "checkoutButton", label: "Checkout button" },
-        { key: "emptyMessage", label: "Empty-bag message", multiline: true },
-        { key: "emptyCta", label: "Empty-bag button" },
+        { key: "emptyMessage", label: "Empty-cart message", multiline: true },
+        { key: "emptyCta", label: "Empty-cart button" },
         { key: "subtotalLabel", label: "Subtotal label" },
         { key: "shippingLabel", label: "Shipping label" },
         { key: "taxLabel", label: "Tax label" },
@@ -862,7 +868,7 @@ const GROUPS: Group[] = [
   { id: "trust", label: "Why us & trust", description: "Reasons to buy and trust badges.", page: "/", render: () => <WhyGroup /> },
   { id: "testimonials", label: "Testimonials", description: "Customer reviews on the home page.", page: "/", render: () => <TestimonialsGroup /> },
   { id: "shop", label: "Shop page", description: "Shop hero and sidebar.", page: "/shop", render: () => <ShopGroup /> },
-  { id: "cart", label: "Cart page", description: "Shopping bag labels and empty state.", page: "/cart", render: () => <CartGroup /> },
+  { id: "cart", label: "Cart page", description: "Cart page heading, description, labels, and empty state.", page: "/cart", render: () => <CartGroup /> },
   { id: "about", label: "About page", description: "Story, mission, values, team, images and stats.", page: "/about", render: () => <AboutGroup /> },
   { id: "contact", label: "Contact page", description: "Hero, form text, address, phone and hours.", page: "/contact", render: () => <ContactGroup /> },
   { id: "footer", label: "Footer", description: "Footer text, legal links and link columns.", page: "/", render: () => <FooterGroup /> },

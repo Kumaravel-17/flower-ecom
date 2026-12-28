@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useSiteConfig } from "../../site/SiteConfigProvider";
 import {
@@ -13,6 +14,7 @@ import {
   Input,
   Modal,
   PageHeader,
+  Pagination,
   SearchInput,
   Select,
   Textarea,
@@ -24,6 +26,7 @@ import {
   displayPrice,
   formatDate,
   formatMoney,
+  initials,
   nextOrderId,
   useCustomers,
   useOrders,
@@ -208,19 +211,12 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
           )}
         </section>
 
-        <section className="grid gap-3 sm:grid-cols-4">
+        <section className="grid gap-3 sm:grid-cols-3">
           <Field label="Status">
             <Select value={draft.status} onChange={(e) => set({ status: e.target.value })}>
               {ORDER_STATUSES.map((s) => (
                 <option key={s}>{s}</option>
               ))}
-            </Select>
-          </Field>
-          <Field label="Source">
-            <Select value={draft.type} onChange={(e) => set({ type: e.target.value as MockOrder["type"] })}>
-              <option>Online</option>
-              <option>Manual</option>
-              <option>Enquiry</option>
             </Select>
           </Field>
           <Field label="Date">
@@ -238,11 +234,14 @@ function NewOrderModal({ open, onClose }: { open: boolean; onClose: () => void }
 }
 
 export default function OrdersSection() {
+  const router = useRouter();
   const { config } = useSiteConfig();
-  const { orders, reloadOrders, updateOrder, removeOrder } = useOrders();
+  const { orders, reloadOrders, removeOrder } = useOrders();
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string>("All");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [creating, setCreating] = useState(false);
   const sym = config.pricing.currencySymbol;
 
@@ -263,6 +262,14 @@ export default function OrdersSection() {
       )
       .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
   }, [orders, query, status]);
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = visible.length === 0 ? 0 : (safePage - 1) * pageSize;
+  const paginated = useMemo(
+    () => visible.slice(startIndex, startIndex + pageSize),
+    [visible, startIndex, pageSize],
+  );
 
   const remove = (o: MockOrder) => {
     if (!confirm(`Delete order ${o.id} for ${o.customer}? This can't be undone.`)) return;
@@ -294,7 +301,10 @@ export default function OrdersSection() {
               <button
                 key={s}
                 type="button"
-                onClick={() => setStatus(s)}
+                onClick={() => {
+                  setStatus(s);
+                  setPage(1);
+                }}
                 className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   status === s ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"
                 }`}
@@ -304,7 +314,15 @@ export default function OrdersSection() {
               </button>
             ))}
           </div>
-          <SearchInput value={query} onChange={setQuery} placeholder="Search ID, name, email, phone…" className="lg:w-72" />
+          <SearchInput
+            value={query}
+            onChange={(val) => {
+              setQuery(val);
+              setPage(1);
+            }}
+            placeholder="Search ID, name, email, phone…"
+            className="lg:w-72"
+          />
         </div>
 
         {visible.length === 0 ? (
@@ -315,35 +333,73 @@ export default function OrdersSection() {
           />
         ) : (
           <>
-            {/* Mobile list */}
-            <ul className="divide-y divide-stone-100 md:hidden">
-              {visible.map((o) => (
-                <li key={o.id} className="space-y-2 p-4">
+            {/* Mobile cards */}
+            <ul className="space-y-3 bg-stone-50/60 p-3 md:hidden">
+              {paginated.map((o) => (
+                <li
+                  key={o.id}
+                  onClick={() => router.push(`/admin/orders/${o.id}`)}
+                  className="cursor-pointer rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm transition-all hover:border-pink-200 hover:shadow-md active:scale-[0.99]"
+                >
+                  {/* Header: avatar + customer + status */}
                   <div className="flex items-start justify-between gap-3">
-                    <Link href={`/admin/orders/${o.id}`} className="min-w-0">
-                      <p className="truncate font-medium text-stone-900">{o.customer}</p>
-                      <p className="text-xs text-stone-500">
-                        <span className="font-mono">{o.id}</span> · {formatDate(o.date)}
-                      </p>
-                    </Link>
-                    <span className="font-semibold tabular-nums">{formatMoney(o.total, sym)}</span>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-50 to-pink-100 text-xs font-bold text-[#b90064] ring-1 ring-pink-200/70">
+                        {initials(o.customer)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-stone-900">{o.customer}</p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+                          <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono font-semibold text-stone-700">
+                            {o.id}
+                          </span>
+                          <span>·</span>
+                          <span>{o.type}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <Badge tone={STATUS_TONE[o.status] ?? "neutral"} dot>
+                      {o.status}
+                    </Badge>
                   </div>
-                  <p className="line-clamp-1 text-xs text-stone-500">{o.items}</p>
-                  <div className="flex items-center gap-2">
-                    <Select
-                      value={o.status}
-                      onChange={(e) => updateOrder(o.id, { status: e.target.value })}
-                      className="!w-auto !py-1 text-xs"
-                      aria-label={`Status for ${o.id}`}
-                    >
-                      {ORDER_STATUSES.map((s) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </Select>
-                    <Link href={`/admin/orders/${o.id}`} className="ml-auto text-xs font-semibold text-[#b90064]">
-                      View
-                    </Link>
-                    <IconButton icon="trash" label="Delete order" tone="danger" onClick={() => remove(o)} />
+
+                  {/* Items & meta */}
+                  <div className="mt-3 space-y-1.5 rounded-xl border border-stone-100 bg-stone-50/80 px-3 py-2.5">
+                    <p className="line-clamp-2 text-xs leading-relaxed text-stone-700">
+                      {o.items || "No items listed"}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+                      <span className="inline-flex items-center gap-1">
+                        <svg className="h-3.5 w-3.5 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <rect x="3" y="4" width="18" height="18" rx="2" />
+                          <path d="M16 2v4M8 2v4M3 10h18" />
+                        </svg>
+                        {formatDate(o.date)} · {o.time}
+                      </span>
+                      {(o.phone || o.email) && (
+                        <span className="truncate">{o.phone || o.email}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Footer: total + actions */}
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-stone-100 pt-3">
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-stone-400">Total</p>
+                      <p className="text-base font-bold tabular-nums text-stone-900">{formatMoney(o.total, sym)}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <Link
+                        href={`/admin/orders/${o.id}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-pink-50 px-3 text-xs font-semibold text-[#b90064] ring-1 ring-pink-200/70 transition-colors hover:bg-pink-100"
+                      >
+                        View
+                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M9 18l6-6-6-6" />
+                        </svg>
+                      </Link>
+                      <IconButton icon="trash" label="Delete order" tone="danger" onClick={() => remove(o)} />
+                    </div>
                   </div>
                 </li>
               ))}
@@ -364,10 +420,18 @@ export default function OrdersSection() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {visible.map((o) => (
-                    <tr key={o.id} className="hover:bg-stone-50/70">
+                  {paginated.map((o) => (
+                    <tr
+                      key={o.id}
+                      onClick={() => router.push(`/admin/orders/${o.id}`)}
+                      className="cursor-pointer transition-colors hover:bg-stone-50/70"
+                    >
                       <td className="px-4 py-3">
-                        <Link href={`/admin/orders/${o.id}`} className="font-mono text-xs font-semibold text-stone-900 hover:text-[#b90064]">
+                        <Link
+                          href={`/admin/orders/${o.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="font-mono text-xs font-semibold text-stone-900 hover:text-[#b90064]"
+                        >
                           {o.id}
                         </Link>
                         <p className="text-xs text-stone-400">{o.type}</p>
@@ -386,27 +450,12 @@ export default function OrdersSection() {
                         <p className="text-xs text-stone-400">{o.time}</p>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="relative inline-flex">
-                          <Badge tone={STATUS_TONE[o.status] ?? "neutral"} dot>
-                            {o.status}
-                          </Badge>
-                          <select
-                            value={o.status}
-                            onChange={(e) => {
-                              updateOrder(o.id, { status: e.target.value });
-                              toast(`${o.id} marked ${e.target.value}`);
-                            }}
-                            className="absolute inset-0 cursor-pointer opacity-0"
-                            aria-label={`Change status for ${o.id}`}
-                          >
-                            {ORDER_STATUSES.map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
-                        </div>
+                        <Badge tone={STATUS_TONE[o.status] ?? "neutral"} dot>
+                          {o.status}
+                        </Badge>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums">{formatMoney(o.total, sym)}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
                           <Link
                             href={`/admin/orders/${o.id}`}
@@ -428,9 +477,14 @@ export default function OrdersSection() {
             </div>
           </>
         )}
-        <div className="border-t border-stone-100 px-4 py-3 text-xs text-stone-500">
-          Showing {visible.length} of {orders.length} orders · Click a status to change it
-        </div>
+        <Pagination
+          total={visible.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="order"
+        />
       </Card>
 
       <NewOrderModal open={creating} onClose={() => setCreating(false)} />

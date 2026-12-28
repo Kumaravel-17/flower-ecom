@@ -10,7 +10,7 @@ export default function Occasions() {
   const { occasions, occasionsSection } = config;
 
   return (
-    <section className="relative py-16 sm:py-24 bg-[#f8eff3] overflow-hidden">
+    <section id="occasions" className="scroll-mt-20 relative py-16 sm:py-24 bg-[#f8eff3] overflow-hidden">
       <div
         className="drift-slow pointer-events-none absolute -top-24 left-1/4 h-[300px] w-[300px] rounded-full bg-white/50 blur-3xl"
         aria-hidden
@@ -38,7 +38,7 @@ export default function Occasions() {
                   </span>
                 </div>
 
-                <h3 className="font-eb-garamond text-[20px] sm:text-[24px] font-medium text-[#1c1b1b] mb-1 group-hover:text-[var(--site-primary,#db2777)] transition-colors">
+                <h3 className={`${BANNER_STYLES.cardTitle} mb-1 group-hover:text-[var(--site-primary,#db2777)] transition-colors`}>
                   {occ.label}
                 </h3>
                 <p className="font-dm-sans text-xs tracking-[0.04em] text-[#8e6f77]">

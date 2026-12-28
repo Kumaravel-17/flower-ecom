@@ -45,6 +45,7 @@ const ICON_PATHS = {
   rupee: "M6 4h12M6 9h12M14 20L7 13h2a4 4 0 004-4V4",
   clock: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
   store: "M3 9l1.5-5h15L21 9M3 9h18M3 9v1a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0V9M5 13v7h14v-7",
+  mail: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
@@ -478,4 +479,128 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 export function useToast() {
   return useContext(ToastContext);
+}
+
+/* ─── Pagination ─────────────────────────────────────────────────────────── */
+
+export function Pagination({
+  total,
+  page,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  itemLabel = "item",
+  itemLabelPlural,
+  note,
+  pageSizes = [10, 20, 50],
+}: {
+  total: number;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  itemLabel?: string;
+  itemLabelPlural?: string;
+  note?: string;
+  pageSizes?: number[];
+}) {
+  const plural = itemLabelPlural ?? `${itemLabel}s`;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const startIndex = total === 0 ? 0 : (safePage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, total);
+
+  const pageNumbers: (number | "...")[] = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pageNumbers.push(i);
+  } else {
+    pageNumbers.push(1);
+    const left = Math.max(2, safePage - 1);
+    const right = Math.min(totalPages - 1, safePage + 1);
+    if (left > 2) pageNumbers.push("...");
+    for (let i = left; i <= right; i++) pageNumbers.push(i);
+    if (right < totalPages - 1) pageNumbers.push("...");
+    pageNumbers.push(totalPages);
+  }
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-stone-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-stone-500">
+        <span>
+          {total === 0
+            ? `Showing 0 ${plural}`
+            : `Showing ${startIndex + 1}–${endIndex} of ${total} ${total === 1 ? itemLabel : plural}`}
+          {note ? ` · ${note}` : ""}
+        </span>
+        <label className="inline-flex items-center gap-1.5">
+          <span>Rows:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              onPageSizeChange(Number(e.target.value));
+              onPageChange(1);
+            }}
+            aria-label="Rows per page"
+            className="h-8 rounded-lg border border-stone-200 bg-white px-2 text-xs font-medium text-stone-700 focus:border-[#b90064] focus:outline-none focus:ring-2 focus:ring-[#b90064]/15"
+          >
+            {pageSizes.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {totalPages > 1 && (
+        <nav aria-label={`${itemLabel} pagination`} className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => onPageChange(Math.max(1, safePage - 1))}
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Prev
+          </button>
+
+          {pageNumbers.map((n, idx) =>
+            n === "..." ? (
+              <span key={`ellipsis-${idx}`} className="inline-flex h-8 w-7 items-center justify-center text-xs text-stone-400">
+                …
+              </span>
+            ) : (
+              <button
+                key={n}
+                type="button"
+                aria-current={n === safePage ? "page" : undefined}
+                onClick={() => onPageChange(n)}
+                className={`inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-xs font-semibold tabular-nums transition-colors ${
+                  n === safePage
+                    ? "bg-[#b90064] text-white shadow-sm"
+                    : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                }`}
+              >
+                {n}
+              </button>
+            ),
+          )}
+
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </nav>
+      )}
+    </div>
+  );
 }

@@ -46,7 +46,7 @@ export default function Navbar() {
       {/* Announcement strip */}
       {announcement && (
         <div
-          className="text-white text-center text-[11px] sm:text-xs font-medium py-2 px-4 tracking-[0.06em]"
+          className="text-white text-center text-[10.5px] sm:text-xs font-medium py-1.5 sm:py-2 px-3 sm:px-4 leading-snug tracking-[0.04em] sm:tracking-[0.06em]"
           style={{ backgroundColor: design.primary || "#db2777" }}
         >
           {announcement}
@@ -61,25 +61,25 @@ export default function Navbar() {
             : "bg-[#fcf9f8]/85 backdrop-blur-md border-b border-[#f1e4e9]"
         }`}
       >
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[64px] py-1.5 sm:min-h-[72px] sm:py-1.5">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[60px] py-1.5 sm:min-h-[82px] sm:py-2">
             {/* Brand wordmark */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-initial group">
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 md:flex-initial group">
               {(brand.logoImage || brand.logoEmoji) && (
                 <span
-                  className="flex h-10 sm:h-12 w-auto shrink-0 items-center justify-center text-2xl sm:text-3xl transition-transform duration-300 group-hover:scale-105 select-none"
+                  className="flex h-9 sm:h-16 w-auto max-w-[92px] sm:max-w-none shrink-0 items-center justify-center text-2xl sm:text-4xl transition-transform duration-300 group-hover:scale-105 select-none"
                 >
-                  <BrandLogo brand={brand} blend />
+                  <BrandLogo brand={brand} blend className="h-full w-auto max-w-full object-contain" />
                 </span>
               )}
-              <div className="leading-none min-w-0">
+              <div className="leading-none min-w-0 overflow-hidden">
                 <div
-                  className="font-eb-garamond italic text-[19px] sm:text-[26px] font-medium tracking-tight leading-tight text-[#1c1b1b]"
+                  className="font-eb-garamond italic text-[clamp(14px,4vw,19px)] sm:text-[26px] font-medium tracking-tight leading-tight text-[#1c1b1b] whitespace-nowrap"
                 >
                   {brand.name}
                 </div>
                 <div
-                  className="font-dm-sans text-[7.5px] sm:text-[9px] font-semibold tracking-[0.06em] sm:tracking-[0.26em] leading-snug uppercase mt-0.5 sm:mt-1 break-words"
+                  className="font-dm-sans text-[clamp(5.5px,1.6vw,8px)] sm:text-[9px] font-semibold tracking-[0.02em] sm:tracking-[0.26em] leading-tight uppercase mt-0.5 sm:mt-1 break-words"
                   style={{ color: design.primary }}
                 >
                   {brand.tagline}
@@ -124,7 +124,7 @@ export default function Navbar() {
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
-                <span>Bag</span>
+                <span>Cart</span>
                 {cartCount > 0 && (
                   <span
                     className="flex items-center justify-center min-w-[22px] h-[22px] px-1.5 bg-white text-[11px] font-bold rounded-full leading-none"

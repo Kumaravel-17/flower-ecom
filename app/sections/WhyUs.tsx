@@ -9,7 +9,7 @@ export default function WhyUs() {
   const { whySection, whyFeatures, trustBadges } = config;
 
   return (
-    <section className="py-16 sm:py-24 bg-[#f8eff3] border-y border-[#eedde4] overflow-hidden">
+    <section id="why-us" className="scroll-mt-20 py-16 sm:py-24 bg-[#f8eff3] border-y border-[#eedde4] overflow-hidden">
       <div className={BANNER_STYLES.container}>
         <Reveal className="text-center mb-16 space-y-3">
           <span className={BANNER_STYLES.sectionEyebrow}>{whySection.eyebrow}</span>
@@ -29,10 +29,10 @@ export default function WhyUs() {
                     {feat.icon || "✨"}
                   </div>
                   <div>
-                    <h3 className="font-eb-garamond text-[24px] font-medium text-[#1c1b1b] mb-2 group-hover:text-[var(--site-primary,#db2777)] transition-colors">
+                    <h3 className={`${BANNER_STYLES.cardTitle} mb-2 group-hover:text-[var(--site-primary,#db2777)] transition-colors`}>
                       {feat.title}
                     </h3>
-                    <p className="font-dm-sans text-[15px] text-[#5a3f47] leading-relaxed">
+                    <p className={BANNER_STYLES.cardDescription}>
                       {feat.desc}
                     </p>
                   </div>
@@ -54,7 +54,7 @@ export default function WhyUs() {
                   >
                     {badge.icon}
                   </span>
-                  <h4 className="font-eb-garamond text-xl font-medium text-[#1c1b1b]">{badge.label}</h4>
+                  <h4 className={BANNER_STYLES.cardTitle}>{badge.label}</h4>
                   <p className="font-dm-sans text-xs tracking-[0.04em] text-[#8e6f77] mt-1">{badge.desc}</p>
                 </div>
               ))}
