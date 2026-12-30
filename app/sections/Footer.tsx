@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import BrandLogo from "../components/BrandLogo";
+import { BANNER_STYLES } from "../lib/bannerStyles";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
 const socialIcons = [
@@ -46,13 +47,14 @@ export default function Footer() {
   const { config } = useSiteConfig();
   const { brand, footer, footerColumns } = config;
 
-  const isAdmin = (usePathname() || "").startsWith("/admin");
+  const pathname = usePathname() || "";
+  const isAdmin = pathname.startsWith("/srh-admin") || pathname.startsWith("/admin");
 
   if (isAdmin) return null;
 
   return (
     <footer className="bg-[#181115] text-[#d9c7cf]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-10 sm:pb-14">
+      <div className={`${BANNER_STYLES.container} pt-14 sm:pt-20 pb-10 sm:pb-14`}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center gap-2.5 sm:gap-3 mb-6 max-w-full group">
@@ -101,7 +103,7 @@ export default function Footer() {
                 {col.links
                   .filter((link) => {
                     if (typeof link === "string") return true;
-                    return !link.isAdmin && !/^\/admin(\/|$|\?)/i.test(link.href || "");
+                    return !link.isAdmin && !/^\/(srh-)?admin(\/|$|\?)/i.test(link.href || "");
                   })
                   .map((link, idx) => {
                     const label = typeof link === "string" ? link : link.label;
@@ -124,7 +126,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className={`${BANNER_STYLES.container} py-6 flex flex-col sm:flex-row items-center justify-between gap-4`}>
           <p className="font-dm-sans text-xs text-[#967e88] text-center sm:text-left">
             © {new Date().getFullYear()} {brand.name} {brand.tagline}. All rights reserved. {footer.copyrightLine}
           </p>

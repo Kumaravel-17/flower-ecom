@@ -104,36 +104,38 @@ export default function AboutPage() {
           />
         </div>
 
-        <div
-          className="relative z-10 text-center px-6 sm:px-10 max-w-3xl mx-auto py-12 sm:py-16 space-y-5 rounded-3xl bg-[#fcf9f8]/50 backdrop-blur-[2px]"
-          style={{ animation: "fadeUp 0.9s ease both" }}
-        >
-          {about.heroEyebrow && (
-            <span
-              className={BANNER_STYLES.eyebrow}
-              style={{ animation: "fadeUp 0.9s 0.15s ease both", opacity: 0 }}
-            >
-              {about.heroEyebrow}
-            </span>
-          )}
+        <div className={`relative z-10 ${BANNER_STYLES.container}`}>
+          <div
+            className="text-center px-6 sm:px-10 max-w-3xl mx-auto py-12 sm:py-16 space-y-5 rounded-3xl bg-[#fcf9f8]/50 backdrop-blur-[2px]"
+            style={{ animation: "fadeUp 0.9s ease both" }}
+          >
+            {about.heroEyebrow && (
+              <span
+                className={BANNER_STYLES.eyebrow}
+                style={{ animation: "fadeUp 0.9s 0.15s ease both", opacity: 0 }}
+              >
+                {about.heroEyebrow}
+              </span>
+            )}
 
-          {about.heroTitle && (
-            <h1
-              className={BANNER_STYLES.title}
-              style={{ animation: "fadeUp 0.9s 0.25s ease both", opacity: 0 }}
-            >
-              {about.heroTitle}
-            </h1>
-          )}
+            {about.heroTitle && (
+              <h1
+                className={BANNER_STYLES.title}
+                style={{ animation: "fadeUp 0.9s 0.25s ease both", opacity: 0 }}
+              >
+                {about.heroTitle}
+              </h1>
+            )}
 
-          {about.heroSubtitle && (
-            <p
-              className={BANNER_STYLES.description}
-              style={{ animation: "fadeUp 0.9s 0.4s ease both", opacity: 0 }}
-            >
-              {about.heroSubtitle}
-            </p>
-          )}
+            {about.heroSubtitle && (
+              <p
+                className={BANNER_STYLES.description}
+                style={{ animation: "fadeUp 0.9s 0.4s ease both", opacity: 0 }}
+              >
+                {about.heroSubtitle}
+              </p>
+            )}
+          </div>
         </div>
       </section>
 

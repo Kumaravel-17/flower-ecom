@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import BrandLogo from "../components/BrandLogo";
+import { BANNER_STYLES } from "../lib/bannerStyles";
 import { useCart } from "../site/CartProvider";
 import { useSiteConfig } from "../site/SiteConfigProvider";
 
@@ -39,14 +40,14 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, [mobileOpen]);
 
-  if (activePath.startsWith("/admin")) return null;
+  if (activePath.startsWith("/srh-admin") || activePath.startsWith("/admin")) return null;
 
   return (
     <header id="florenza-nav" className="w-full z-50 sticky top-0">
       {/* Announcement strip */}
       {announcement && (
         <div
-          className="text-white text-center text-[10.5px] sm:text-xs font-medium py-1.5 sm:py-2 px-3 sm:px-4 leading-snug tracking-[0.04em] sm:tracking-[0.06em]"
+          className="text-white text-center text-[10.5px] sm:text-xs font-medium py-1.5 sm:py-2 px-4 sm:px-6 leading-snug tracking-[0.04em] sm:tracking-[0.06em]"
           style={{ backgroundColor: design.primary || "#db2777" }}
         >
           {announcement}
@@ -61,7 +62,7 @@ export default function Navbar() {
             : "bg-[#fcf9f8]/85 backdrop-blur-md border-b border-[#f1e4e9]"
         }`}
       >
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-6">
+        <div className={BANNER_STYLES.container}>
           <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[60px] py-1.5 sm:min-h-[82px] sm:py-2">
             {/* Brand wordmark */}
             <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 md:flex-initial group">
@@ -185,7 +186,7 @@ export default function Navbar() {
             mobileOpen ? "max-h-[480px] opacity-100" : "max-h-0 opacity-0"
           }`}
         >
-          <div className="border-t border-[#ebd7df] bg-[#fcf9f8] px-5 pb-5 pt-2 divide-y divide-[#f1e4e9]">
+          <div className="border-t border-[#ebd7df] bg-[#fcf9f8] px-4 sm:px-6 pb-5 pt-2 divide-y divide-[#f1e4e9]">
             {navLinks.map((item) => {
               const active = activePath === item.href;
               return (

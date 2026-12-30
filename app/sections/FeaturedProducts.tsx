@@ -38,7 +38,7 @@ export default function FeaturedProducts() {
                 ? "Add your first bouquet in the admin panel to showcase it here."
                 : "Pin a product in Admin → Products to feature it on the home page."}
             </p>
-            <Link href="/admin?section=products" className={BANNER_STYLES.buttonPrimary}>
+            <Link href="/srh-admin?section=products" className={BANNER_STYLES.buttonPrimary}>
               {products.length === 0 ? "Add Bouquet in Admin" : "Pin Bouquets in Admin"}
             </Link>
           </div>

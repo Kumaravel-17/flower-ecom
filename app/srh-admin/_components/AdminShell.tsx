@@ -21,7 +21,7 @@ export const NAV_ITEMS: { id: AdminSection; label: string; icon: IconName }[] = 
 ];
 
 export function sectionHref(id: AdminSection) {
-  return id === "dashboard" ? "/admin" : `/admin?section=${id}`;
+  return id === "dashboard" ? "/srh-admin" : `/srh-admin?section=${id}`;
 }
 
 export function parseSection(raw: string | null): AdminSection {
@@ -33,7 +33,7 @@ export function parseSection(raw: string | null): AdminSection {
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const params = useSearchParams();
-  const active: AdminSection = pathname.startsWith("/admin/orders") ? "orders" : parseSection(params.get("section"));
+  const active: AdminSection = pathname.startsWith("/srh-admin/orders") ? "orders" : parseSection(params.get("section"));
 
   return (
     <nav className="space-y-0.5">
@@ -203,17 +203,17 @@ function AdminAuthScreen({
 
   if (initialUser && initialUser.role !== "admin") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
-        <Card className="w-full max-w-md p-8 text-center space-y-4">
+      <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-8">
+        <Card className="w-full max-w-md space-y-4 p-6 text-center sm:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
             <Icon name="alert" className="w-6 h-6" />
           </div>
           <h1 className="text-xl font-semibold text-stone-900">Admin access required</h1>
-          <p className="text-sm text-stone-600">
-            Signed in as <span className="font-semibold">{initialUser.email}</span> (role: <code>{initialUser.role}</code>).
+          <p className="break-words text-sm text-stone-600">
+            Signed in as <span className="font-semibold break-all">{initialUser.email}</span> (role: <code>{initialUser.role}</code>).
             Set <code>role: &quot;admin&quot;</code> for this user in MongoDB, then sign in again.
           </p>
-          <div className="flex justify-center gap-2 pt-2">
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
             <Link href="/" className="inline-flex h-10 items-center rounded-lg border border-stone-200 px-4 text-sm font-semibold text-stone-700 hover:bg-stone-50">
               Back to store
             </Link>
@@ -227,15 +227,17 @@ function AdminAuthScreen({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
-      <Card className="w-full max-w-md p-8">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-auto shrink-0 items-center justify-center text-2xl">
-            <BrandLogo brand={config.brand} blend />
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold text-stone-900">{config.brand.name} Admin</h1>
-            <p className="text-xs text-stone-500">
+    <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-8">
+      <Card className="w-full max-w-md p-6 sm:p-8">
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          {(config.brand.logoImage || config.brand.logoEmoji) && (
+            <div className="flex h-14 w-full items-center justify-center text-3xl sm:h-16">
+              <BrandLogo brand={config.brand} blend className="h-full w-auto max-w-[180px] object-contain" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold text-stone-900 sm:text-xl">{config.brand.name} Admin</h1>
+            <p className="mt-1 text-xs text-stone-500 sm:text-sm">
               Sign in to manage products, content, and images.
             </p>
           </div>

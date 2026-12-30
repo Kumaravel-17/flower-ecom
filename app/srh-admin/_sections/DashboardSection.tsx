@@ -361,12 +361,12 @@ export default function DashboardSection() {
                   {s.recent.map((o) => (
                     <tr
                       key={o.id}
-                      onClick={() => router.push(`/admin/orders/${o.id}`)}
+                      onClick={() => router.push(`/srh-admin/orders/${o.id}`)}
                       className="group cursor-pointer hover:bg-stone-50"
                     >
                       <td className="px-5 py-3">
                         <Link
-                          href={`/admin/orders/${o.id}`}
+                          href={`/srh-admin/orders/${o.id}`}
                           onClick={(e) => e.stopPropagation()}
                           className="flex items-center gap-3"
                         >

@@ -283,7 +283,7 @@ export default function ShopClient() {
                   : "Try adjusting your search or flower type filters."}
               </p>
               {products.length === 0 && (
-                <Link href="/admin?section=products" className={BANNER_STYLES.buttonPrimary}>
+                <Link href="/srh-admin?section=products" className={BANNER_STYLES.buttonPrimary}>
                   Add Bouquet in Admin
                 </Link>
               )}

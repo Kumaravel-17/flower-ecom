@@ -338,7 +338,7 @@ export default function OrdersSection() {
               {paginated.map((o) => (
                 <li
                   key={o.id}
-                  onClick={() => router.push(`/admin/orders/${o.id}`)}
+                  onClick={() => router.push(`/srh-admin/orders/${o.id}`)}
                   className="cursor-pointer rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm transition-all hover:border-pink-200 hover:shadow-md active:scale-[0.99]"
                 >
                   {/* Header: avatar + customer + status */}
@@ -390,7 +390,7 @@ export default function OrdersSection() {
                     </div>
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <Link
-                        href={`/admin/orders/${o.id}`}
+                        href={`/srh-admin/orders/${o.id}`}
                         className="inline-flex h-8 items-center gap-1 rounded-lg bg-pink-50 px-3 text-xs font-semibold text-[#b90064] ring-1 ring-pink-200/70 transition-colors hover:bg-pink-100"
                       >
                         View
@@ -423,12 +423,12 @@ export default function OrdersSection() {
                   {paginated.map((o) => (
                     <tr
                       key={o.id}
-                      onClick={() => router.push(`/admin/orders/${o.id}`)}
+                      onClick={() => router.push(`/srh-admin/orders/${o.id}`)}
                       className="cursor-pointer transition-colors hover:bg-stone-50/70"
                     >
                       <td className="px-4 py-3">
                         <Link
-                          href={`/admin/orders/${o.id}`}
+                          href={`/srh-admin/orders/${o.id}`}
                           onClick={(e) => e.stopPropagation()}
                           className="font-mono text-xs font-semibold text-stone-900 hover:text-[#b90064]"
                         >
@@ -458,7 +458,7 @@ export default function OrdersSection() {
                       <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
                           <Link
-                            href={`/admin/orders/${o.id}`}
+                            href={`/srh-admin/orders/${o.id}`}
                             aria-label={`View ${o.id}`}
                             title="View"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-800"
