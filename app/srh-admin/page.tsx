@@ -3,9 +3,21 @@ import { Suspense } from "react";
 import AdminClient from "./AdminClient";
 
 export const metadata: Metadata = {
-  title: "Admin | Florenza Bloom Studio",
-  description: "Manage orders, products, customers and storefront content (this browser only).",
-  robots: { index: false, follow: false },
+  title: {
+    absolute: "SRH Garlands Admin",
+  },
+  description: "Private store administration portal.",
+  keywords: [],
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
 };
 
 export default function AdminPage() {
